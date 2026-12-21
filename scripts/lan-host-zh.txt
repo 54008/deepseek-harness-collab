@@ -11,7 +11,7 @@ DeepSeek Harness 双机协同 · Windows x64 房主
    工作目录会打开 Windows 文件夹选择器。权限模式可在 read-only、workspace-write 和 danger-full-access 之间切换，
    使用左右方向键或 Tab 操作。启动后记下窗口中的 MCP URL、房间码、工作目录和权限。
    防火墙如有提示，只在受信任的专用网络放行 TCP 39875。关闭房主窗口即可停止。
-4. 保留同目录的搜索程序 dsh-collab-host-rg.exe、office、cua 和两个 YAML 文件。
+4. 保留同目录的搜索程序 dsh-collab-host-rg.exe、office 和两个 YAML 文件。只有打包了可选桌面助手时才会出现 cua 目录。
 
 房间运行后控制菜单会继续显示。工作目录会锁定，不能在运行中更改，因为会话与工作区绑定。
 房间码和权限模式可以修改。修改后选择“保存设置并重启房主”，程序会自动重启并使用新设置，A 端需要重新连接。
