@@ -1,0 +1,119 @@
+# Standalone SSH-only collaboration profile. The MCP adapter exposes the
+# DeepSeek Harness native tools that are bound by exec-host-policy. No local
+# execution-host provider is mounted, so the calling Agent keeps all local
+# tools in its own A process and this profile can target only SSH machines.
+
+- insert:
+    # Session and Agent lifecycle used by one MCP connection.
+    - id: session
+      name: '@deepseek-ai/dsh-session-store'
+
+    - id: session-persistence-jsonl
+      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      config:
+        root: !!js dshHomePath('sessions')
+
+    - id: session-data-persisted
+      name: '@deepseek-ai/dsh-session-data-persisted'
+
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+
+    - id: attachment-local
+      name: '@deepseek-ai/dsh-attachment-local'
+
+    - id: working-directory
+      name: '@deepseek-ai/dsh-working-directory'
+
+    # The local providers below are capability seams required by native tool
+    # plugins. The remote-only host policy prevents them from receiving calls.
+    - id: subprocess
+      name: '@deepseek-ai/dsh-subprocess-local'
+
+    - id: sandbox
+      name: '@deepseek-ai/dsh-sandbox-local'
+
+    - id: sandbox-policy
+      name: '@deepseek-ai/dsh-sandbox-policy'
+      config:
+        mode: !!js process.env.DSH_COLLAB_PERMISSION_MODE ?? 'workspace-write'
+        workspaceRoot: !!js dshHomePath('collab-mcp', 'workspace')
+
+    - id: fs-sandbox
+      name: '@deepseek-ai/dsh-fs-sandbox'
+      config:
+        cwd: !!js dshHomePath('collab-mcp', 'workspace')
+
+    - id: shell-env
+      name: '@deepseek-ai/dsh-shell-env'
+
+    - id: bash-sandbox
+      name: '@deepseek-ai/dsh-bash-sandbox'
+      config:
+        cwd: !!js dshHomePath('collab-mcp', 'workspace')
+
+    # Execution-host registry and SSH-config discovery. There is deliberately
+    # no dsh-exec-host-local row in this profile.
+    - id: exec-hosts
+      name: '@deepseek-ai/dsh-exec-host'
+
+    - id: exec-host-ssh-config
+      name: '@deepseek-ai/dsh-exec-host-ssh-config'
+      config:
+        file: !!js process.env.DSH_COLLAB_SSH_CONFIG ?? process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.ssh', 'config')
+        hosts: !!js "(process.env.DSH_COLLAB_SSH_HOSTS ?? '').split(',').map(value => value.trim()).filter(Boolean)"
+
+    # Native tool registry and model-free Agent driver.
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+      config:
+        personaPrefix: ''
+
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+
+    # Existing DSH native tools. They are not reimplemented by collab-mcp.
+    - id: tool-bash
+      name: '@deepseek-ai/dsh-tool-bash'
+
+    - id: tool-fs
+      name: '@deepseek-ai/dsh-tool-fs'
+
+    - id: tool-fs-search
+      name: '@deepseek-ai/dsh-tool-fs-search'
+      config:
+        sampleOverCapGlobResults: true
+
+    - id: jobs
+      name: '@deepseek-ai/dsh-jobs'
+
+    - id: jobs-local
+      name: '@deepseek-ai/dsh-jobs-local'
+
+    - id: tool-jobs
+      name: '@deepseek-ai/dsh-tool-jobs'
+
+    # Switch-style routing contributes native list_host/change_host and binds
+    # every host-aware native tool to the selected remote machine.
+    - id: exec-host-policy
+      name: '@deepseek-ai/dsh-exec-host-policy'
+      config:
+        style: switch
+        localAlias: local
+
+    - id: collab-mcp
+      name: '@deepseek-ai/dsh-agent-collab-mcp'
+      config:
+        permissionMode: !!js process.env.DSH_COLLAB_PERMISSION_MODE ?? 'workspace-write'

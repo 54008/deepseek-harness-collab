@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/agent-collab-mcp/README.md
+/:
+  en: 4dda942b5074e185
+  zh: 4abfa5ae062eac38
+/deepseek-ai-dsh-agent-collab-mcp:
+  en: a1d58d92a169aa90
+  zh: ae9f24bd030bac25
+/deepseek-ai-dsh-agent-collab-mcp/summary:
+  en: a767d110a8a73576
+  zh: 6db57cbb2d8c468c
+/deepseek-ai-dsh-agent-collab-mcp/use-this-package:
+  en: 631cd9c709597721
+  zh: 9574ad7c471ec6a6
+/deepseek-ai-dsh-agent-collab-mcp/remote-only-policy:
+  en: e2907d3f9e50f211
+  zh: 1f1941145d74bec2
+/deepseek-ai-dsh-agent-collab-mcp/understand-the-implementation:
+  en: 3bc5c7bcb7c97efd
+  zh: 78cb37846db49a42
+/deepseek-ai-dsh-agent-collab-mcp/limitations:
+  en: d01a2f07e646b1ab
+  zh: e02bd0f8ddcbb998
+/deepseek-ai-dsh-agent-collab-mcp/further-exploration:
+  en: df9e9c265edb3073
+  zh: cbd3f1b2f3ef8414
