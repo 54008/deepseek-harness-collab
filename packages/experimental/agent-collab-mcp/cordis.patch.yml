@@ -96,9 +96,6 @@
       config:
         sampleOverCapGlobResults: true
 
-    - id: jobs
-      name: '@deepseek-ai/dsh-jobs'
-
     - id: jobs-local
       name: '@deepseek-ai/dsh-jobs-local'
 
