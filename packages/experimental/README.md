@@ -105,6 +105,7 @@ Promotion requires a named product role, documented public behavior and limitati
 | [`sandbox-policy-git`](sandbox-policy-git/README.md) | Grants a Session in a linked worktree write access to its repository's Git directory | — |
 | [`exec-host-local`](exec-host-local/README.md) | Contributes a managed local execution process | registers on `ctx.execHosts` |
 | [`exec-host-ssh-config`](exec-host-ssh-config/README.md) | Contributes concrete OpenSSH aliases through the SSH provider | registers on `ctx.execHosts` |
+| [`agent-collab-mcp`](agent-collab-mcp/README.md) | LAN rooms and SSH execution hosts for native MCP tools | — |
 | [`exec-host`](exec-host/README.md) | Runs tool-owned functions in a daemon on another machine, with calls back to host handlers | `ctx.execHosts` |
 | [`exec-host-ssh`](exec-host-ssh/README.md) | Reaches the execution host daemon over OpenSSH with strict host-key checking | registers on `ctx.execHosts` |
 | [`exec-host-policy`](exec-host-policy/README.md) | Limits the tool calls of a Session to the execution hosts added for it and lets the model switch among them | `ctx.execHostPolicy` |

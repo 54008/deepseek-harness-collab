@@ -1,0 +1,57 @@
+import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { homedir } from 'node:os'
+import { fileURLToPath } from 'node:url'
+
+const packaged = 'pkg' in process || process.execPath.toLowerCase().endsWith('dsh-collab-host.exe')
+if (packaged && !('pkg' in process)) process.pkg = {}
+const directory = packaged ? dirname(process.execPath) : dirname(fileURLToPath(import.meta.url))
+const args = process.argv.slice(2)
+const selection = process.env.DSH_SUBPROCESS_RUNNER
+const acl = args.findIndex(value => value.includes('dsh-sandbox-windows-acl') && /[\\/]runner\.(?:js|ts)$/u.test(value))
+if (selection !== undefined) {
+  // The Windows Job runner owns the ACL runner. Honor IPC before looking at the target argv.
+  const separator = args.indexOf('--')
+  const target = separator < 0 ? args : args.slice(separator + 1)
+  process.argv = [process.execPath, 'lan-host-runner', '--', ...target]
+  const { runSelectedSubprocessRunner } = await import('@deepseek-ai/dsh-subprocess-local/runner')
+  await runSelectedSubprocessRunner(selection)
+} else if (packaged && acl >= 0) {
+  process.argv = [process.execPath, 'dsh-sandbox-windows-acl-runner', ...args.slice(acl + 1)]
+  await import('@deepseek-ai/dsh-sandbox-windows-acl/runner')
+} else if (process.env.DSH_PTC_RUNTIME_NODE === '1') {
+  delete process.env.DSH_PTC_RUNTIME_NODE
+  await import('@deepseek-ai/dsh-ptc-runtime-node/process')
+} else {
+  const file = join(directory, 'dsh-collab-host.config.json')
+  const config = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/u, '')) : {}
+  const value = (name, fallback) => process.env[name] ?? config[name] ?? fallback
+  const configured = String(value('DSH_COLLAB_ROOM_CWD', '')).trim()
+  const workspace = resolve(directory, configured || 'workspace')
+  if (!configured) mkdirSync(workspace, { recursive: true })
+  const cwd = realpathSync(workspace)
+  const within = relative(cwd, realpathSync(directory))
+  if (!isAbsolute(within) && within !== '..' && !within.startsWith('..' + sep)) {
+    throw new Error('请把项目目录与程序分开。DSH_COLLAB_ROOM_CWD 不能包含 EXE。')
+  }
+  process.env.DSH_HOME ??= join(homedir(), '.dsh-collab')
+  process.env.DSH_COLLAB_ROOM_CWD = cwd
+  process.env.DSH_COLLAB_ROOM_BIND = String(value('DSH_COLLAB_ROOM_BIND', '0.0.0.0'))
+  process.env.DSH_COLLAB_ROOM_PORT = String(value('DSH_COLLAB_ROOM_PORT', 39875))
+  process.env.DSH_COLLAB_PERMISSION_MODE = String(value('DSH_COLLAB_PERMISSION_MODE', 'workspace-write'))
+  process.env.DSH_COLLAB_ROOM_CODE = String(value('DSH_COLLAB_ROOM_CODE', ''))
+  process.env.DSH_COLLAB_CUA = String(value('DSH_COLLAB_CUA', '0'))
+  if (process.env.DSH_COLLAB_CUA === '1') {
+    const helper = process.env.DSH_COLLAB_CUA_HELPER ?? join(directory, 'cua', 'dsh-cua-windows.exe')
+    if (!existsSync(helper)) throw new Error('缺少原生 CUA 组件，请检查 cua 目录或指定 DSH_COLLAB_CUA_HELPER。')
+    process.env.DSH_COLLAB_CUA_HELPER = helper
+  }
+  process.chdir(cwd)
+  const patch = join(directory, 'cordis.lan-host.patch.yml')
+  if (!existsSync(patch) || !existsSync(join(directory, 'dsh-collab-host-rg.exe'))) {
+    throw new Error('缺少房间配置或搜索程序。请完整解压 Windows 压缩包。')
+  }
+  process.argv = [process.execPath, '--profile', 'collab-mcp', '--patch', patch]
+  const { runCli } = await import('./lib/bin.js')
+  await runCli()
+}

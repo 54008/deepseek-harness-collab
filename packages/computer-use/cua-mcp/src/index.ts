@@ -16,6 +16,8 @@ import { Command } from 'commander'
 import type { ConsentMode } from './consent.ts'
 import { createCuaMcpServer, type CuaMcpServer } from './server.ts'
 
+export { createCuaMcpTools, type CuaMcpTools } from './server.ts'
+
 /** Cordis frontend identity. */
 export const name = 'cua-mcp'
 /** Launcher facts and the Agent, preset, tool, prompt, and attachment services a served connection uses. */

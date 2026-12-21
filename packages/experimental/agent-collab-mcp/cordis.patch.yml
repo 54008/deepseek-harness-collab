@@ -1,6 +1,4 @@
-# Standalone collaboration profile. The default stdio mode exposes native
-# tools on SSH execution hosts. The LAN room host overlay adds a B-side local
-# execution provider behind the same execution-host policy.
+# The default stdio profile serves remote SSH hosts only. The LAN overlay runs on B.
 
 - insert:
     # Session and Agent lifecycle used by one MCP connection.

@@ -3,29 +3,59 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/agent-collab-mcp/README.md
 /:
-  en: 3697139f9084d13a
-  zh: 8b7c715df0657046
+  en: f0b3b192423e22c0
+  zh: 167d61ad099cd1d3
 /deepseek-ai-dsh-agent-collab-mcp:
   en: a1d58d92a169aa90
   zh: ae9f24bd030bac25
 /deepseek-ai-dsh-agent-collab-mcp/summary:
-  en: 6e15fc6cd6e53b33
-  zh: 8f71780a1bd1f3fe
+  en: 6335605182089d8e
+  zh: e4281299e81fce65
+/deepseek-ai-dsh-agent-collab-mcp/table-of-contents:
+  en: e7af9330b97b87af
+  zh: 2d87b4ec6f97bfd7
 /deepseek-ai-dsh-agent-collab-mcp/use-this-package:
-  en: 01af603f6b403e01
-  zh: 80368bf9aff25547
-/deepseek-ai-dsh-agent-collab-mcp/use-this-package/private-lan-room:
-  en: 4a546a65e7d3e8e1
-  zh: 7518f17a765193ef
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-agent-collab-mcp/use-this-package/start-b-on-windows:
+  en: bc7462c618e49ce2
+  zh: ca083247493fead8
+/deepseek-ai-dsh-agent-collab-mcp/use-this-package/connect-a:
+  en: ec5a603843c14484
+  zh: 69b3fbf73296fd6c
+/deepseek-ai-dsh-agent-collab-mcp/use-this-package/native-tools-and-prerequisites:
+  en: 6f2e3c3e68b96ef8
+  zh: b4c0b8dc1999946d
 /deepseek-ai-dsh-agent-collab-mcp/remote-only-policy:
-  en: e2907d3f9e50f211
-  zh: 1f1941145d74bec2
+  en: 5462e8717c04748a
+  zh: 3d33e4c07e80376c
 /deepseek-ai-dsh-agent-collab-mcp/understand-the-implementation:
-  en: 3bc5c7bcb7c97efd
-  zh: 78cb37846db49a42
-/deepseek-ai-dsh-agent-collab-mcp/limitations:
-  en: d01a2f07e646b1ab
-  zh: e02bd0f8ddcbb998
+  en: 07772ade6f4408b3
+  zh: 677b290044eb5f20
+/deepseek-ai-dsh-agent-collab-mcp/understand-the-implementation/build-and-verify:
+  en: dbe97a56f9130992
+  zh: 97ed9df0d053cc28
 /deepseek-ai-dsh-agent-collab-mcp/further-exploration:
-  en: df9e9c265edb3073
-  zh: cbd3f1b2f3ef8414
+  en: 4dc0f7ca1afa31a7
+  zh: 8b78d1d04588688d
+/deepseek-ai-dsh-agent-collab-mcp/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-agent-collab-mcp/model-experience/external-harness-model:
+  en: 75ba5b40dac5fdbc
+  zh: 9d7692ed0598b225
+/deepseek-ai-dsh-agent-collab-mcp/model-experience/external-harness-model/what-the-model-sees:
+  en: 33fa5d657ec78d15
+  zh: 75d0dd98737dbeb3
+/deepseek-ai-dsh-agent-collab-mcp/model-experience/external-harness-model/token-effect:
+  en: 4cb1ae3c25878d95
+  zh: 0b661c45b338eca0
+/deepseek-ai-dsh-agent-collab-mcp/model-experience/external-harness-model/kv-cache-effect:
+  en: 87c33e0d49410eb1
+  zh: a6bc5c239cb1cf04
+/deepseek-ai-dsh-agent-collab-mcp/known-limitations-and-deferred-work:
+  en: d7f8dadafb840bcf
+  zh: 56afb876f9e343df
+/deepseek-ai-dsh-agent-collab-mcp/known-limitations-and-deferred-work/dev-note:
+  en: 34f753259bb8a2b8
+  zh: 4c7672a81d14b729

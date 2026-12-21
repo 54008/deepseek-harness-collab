@@ -1,4 +1,5 @@
 /** Build the Windows single-file executable that hosts a private LAN collaboration room. */
+import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { cp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
@@ -145,118 +146,28 @@ async function completeWorkspaceDependencyClosure(): Promise<void> {
   }
 }
 
-function bootstrapSource(): string {
-  return `import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { runCli } from './lib/bin.js'
-
-const packaged = process.pkg !== undefined
-  || process.env.DSH_COLLAB_HOST_PACKAGED === '1'
-  || process.execPath.toLowerCase().endsWith('dsh-collab-host.exe')
-if (packaged) process.env.DSH_COLLAB_HOST_PACKAGED = '1'
-if (packaged && !('pkg' in process)) process.pkg = {}
-const executableDirectory = packaged ? dirname(process.execPath) : dirname(fileURLToPath(import.meta.url))
-if (packaged) process.env.DSH_COLLAB_HOST_EXECUTABLE = join(executableDirectory, 'dsh-collab-host.exe')
-if (packaged) process.env.DSH_COLLAB_HOST_DAEMON = process.env.DSH_COLLAB_HOST_EXECUTABLE
-const configPath = join(executableDirectory, 'dsh-collab-host.config.json')
-const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : {}
-const value = (name, fallback) => process.env[name] ?? config[name] ?? fallback
-const cwd = resolve(String(value('DSH_COLLAB_ROOM_CWD', executableDirectory)))
-process.env.DSH_COLLAB_ROOM_CWD = cwd
-process.env.DSH_COLLAB_ROOM_BIND = String(value('DSH_COLLAB_ROOM_BIND', '0.0.0.0'))
-process.env.DSH_COLLAB_ROOM_PORT = String(value('DSH_COLLAB_ROOM_PORT', 39875))
-process.env.DSH_COLLAB_PERMISSION_MODE = String(value('DSH_COLLAB_PERMISSION_MODE', 'workspace-write'))
-const roomCode = value('DSH_COLLAB_ROOM_CODE', '')
-if (roomCode !== '') process.env.DSH_COLLAB_ROOM_CODE = String(roomCode)
-process.chdir(cwd)
-
-const patch = packaged ? join(executableDirectory, 'cordis.lan-host.patch.yml') : join(dirname(fileURLToPath(import.meta.url)), 'cordis.lan-host.patch.yml')
-const originalArgv = process.argv.slice(1)
-const cliArgv = process.argv.slice(2)
-const executionWorker = packaged
-  && originalArgv.includes('--dsh-exec-host-worker')
-const executionDaemon = packaged
-  && process.env.DSH_SUBPROCESS_RUNNER === undefined
-  && originalArgv.includes('serve')
-  && originalArgv.includes('--stdio')
-const sandboxRunnerIndex = packaged
-  ? originalArgv.findIndex(value =>
-      value.includes('dsh-sandbox-windows-acl') && value.endsWith('runner.js'))
-  : -1
-if (executionWorker) {
-  await import('@deepseek-ai/dsh-exec-host/daemon.js')
-} else if (sandboxRunnerIndex >= 0) {
-  // The Windows ACL sandbox launches this executable with the staged runner
-  // path as an argument. The path lives inside the SEA snapshot, so dispatch
-  // directly to the native package entry instead of asking Node to load it as
-  // a script from the .exe file name.
-  process.argv = [
-    process.argv[0],
-    'dsh-sandbox-windows-acl-runner',
-    ...originalArgv.slice(sandboxRunnerIndex + 1),
-  ]
-  await import('@deepseek-ai/dsh-sandbox-windows-acl/runner')
-} else if (executionDaemon) {
-  const modeIndex = originalArgv.indexOf('serve')
-  process.argv = [process.argv[0], 'dsh-exec-host-daemon', ...originalArgv.slice(modeIndex)]
-  await import('@deepseek-ai/dsh-exec-host/daemon.js')
-} else {
-process.argv = [process.argv[0], ...(cliArgv.length === 0 ? ['--profile', 'collab-mcp', '--patch', patch] : cliArgv)]
-process.stderr.write('[dsh-collab-host] Starting the LAN collaboration room.\\n')
-const runnerSelection = process.env.DSH_SUBPROCESS_RUNNER
-if (runnerSelection !== undefined) {
-  // Node consumes the -- separator when the EXE is relaunched as its own
-  // subprocess. Restore the runner entry shape expected by Harness.
-  const separatorIndex = originalArgv.indexOf('--')
-  const runnerArgv = separatorIndex >= 0 ? originalArgv.slice(separatorIndex + 1) : originalArgv
-  process.argv = [process.argv[0], 'lan-host-runner', '--', ...runnerArgv]
-  const { runSelectedSubprocessRunner } = await import('@deepseek-ai/dsh-subprocess-local/runner')
-  await runSelectedSubprocessRunner(runnerSelection)
-} else {
-  await runCli()
-}
-}
-`
-}
-
 async function stageRuntime(): Promise<void> {
   await rm(stage, { recursive: true, force: true })
   await mkdir(stage, { recursive: true })
   await pnpm('--filter', '@deepseek-ai/dsh', 'deploy', '--legacy', '--prod', '--config.allow-unused-patches=true', '--config.node-linker=hoisted', '--config.auto-install-peers=false', '--config.link-workspace-packages=true', '--config.hoist-workspace-packages=false', stage)
   await completeWorkspaceDependencyClosure()
   await materializeStagedLinks(stage)
-  for (const path of globSync('node_modules/@deepseek-ai/dsh-subprocess-local/lib/runner-launch-*.js', { cwd: stage })) {
-    const file = join(stage, path)
-    const source = await readFile(file, 'utf8')
-    const updated = source.replace(
-      'if ("pkg" in process) return [process.execPath];',
-      'if (process.execPath.toLowerCase().endsWith("dsh-collab-host.exe")) return [process.execPath];\n\tif (process.env.DSH_COLLAB_HOST_EXECUTABLE !== undefined) return [process.env.DSH_COLLAB_HOST_EXECUTABLE];\n\tif (process.env.DSH_COLLAB_HOST_PACKAGED === "1" || "pkg" in process) return [process.execPath];',
-    ).replace(
-      '\t\tSYSTEMD_LOG_TARGET: "null",\n',
-      '\t\tSYSTEMD_LOG_TARGET: "null",\n\t\t...process.env.DSH_COLLAB_HOST_EXECUTABLE === undefined ? {} : { DSH_COLLAB_HOST_EXECUTABLE: process.env.DSH_COLLAB_HOST_EXECUTABLE },\n',
-    )
-    if (updated !== source) await writeFile(file, updated)
-  }
-  const daemonFile = join(stage, 'node_modules', '@deepseek-ai', 'dsh-exec-host', 'lib', 'daemon.js')
-  const daemonSource = await readFile(daemonFile, 'utf8')
-  const daemonUpdated = daemonSource
-    .replace(
-      'new Worker(new URL(import.meta.url), {',
-      'new Worker(fileURLToPath(import.meta.url), {',
-    )
-    .replace(
-      'new Worker(process.execPath, { argv: ["--dsh-exec-host-worker"],',
-      'new Worker(fileURLToPath(import.meta.url), {',
-    )
-    .replace(
-      'new Worker(`await import(${JSON.stringify(import.meta.url)});`, { eval: true, type: "module",',
-      'new Worker(fileURLToPath(import.meta.url), {',
-    )
-  if (daemonUpdated !== daemonSource) await writeFile(daemonFile, daemonUpdated)
+  // LibreOffice launches a native engine and reads its resource tree from real paths.
+  const office = join(stage, 'node_modules', '@deepseek-ai', 'dsh-office-kit', 'lib', 'index.js')
+  const source = await readFile(office, 'utf8')
+  const marker = 'import.meta.resolve("@deepseek-ai/libreoffice-kit")'
+  if (!source.includes(marker)) throw new Error('lan-host-exe: Office engine resolver changed')
+  const sidecar = 'process.getBuiltinModule("node:url").pathToFileURL(join(dirname(process.execPath), "office", "node_modules", "@deepseek-ai", "libreoffice-kit", "lib", "index.js")).href'
+  await writeFile(office, source.replace(marker, sidecar))
   const patch = join(stage, 'node_modules', '@deepseek-ai', 'dsh-agent-collab-mcp', 'cordis.lan-host.patch.yml')
+  // Some plugins publish their main entry during the Client build.
+  for (const name of ['typert-registry', 'api-gateway', 'client-connection', 'client-file-upload']) {
+    if (!existsSync(join(stage, 'node_modules', '@deepseek-ai', 'dsh-' + name, 'lib', 'index.js'))) {
+      throw new Error('lan-host-exe: missing built ' + name + ' entry. Run pnpm run build:lib before --skip-build.')
+    }
+  }
   await cp(patch, join(stage, 'cordis.lan-host.patch.yml'))
-  await writeFile(join(stage, 'lan-host-bootstrap.mjs'), bootstrapSource())
+  await cp(join(root, 'scripts', 'lan-host-bootstrap.mjs'), join(stage, 'lan-host-bootstrap.mjs'))
   const manifestPath = join(stage, 'package.json')
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as PackageManifest
   await writeFile(manifestPath, `${JSON.stringify({
@@ -273,52 +184,72 @@ async function stageRuntime(): Promise<void> {
         'node_modules/**/*.node',
         'node_modules/**/*.dll',
         'node_modules/**/*.wasm',
+        'node_modules/@deepseek-ai/dsh-skill-office/assets/**/*',
         'node_modules/**/*.yml',
         'node_modules/**/*.yaml',
         'cordis.lan-host.patch.yml',
       ],
-      ignore: ['**/src/**', '**/*.map', '**/*.d.ts', '**/*.d.mts', '**/*.d.cts'],
+      ignore: ['**/libreoffice-kit-win32-x64/program/**', '**/src/**', '**/*.map', '**/*.d.ts', '**/*.d.mts', '**/*.d.cts'],
     },
   }, null, 2)}\n`)
 }
 
+/** Keep native engine resources and ESM workers on disk alongside their installed dependencies. */
+async function copyOfficeRuntime(): Promise<void> {
+  const runtime = join(outputDirectory, 'office')
+  const packages = new Set(['@deepseek-ai/libreoffice-kit', '@deepseek-ai/libreoffice-kit-win32-x64', 'koffi', '@koromix/koffi-win32-x64'])
+  for (const name of packages) {
+    const source = packagePath(stage, name)
+    const manifest = JSON.parse(await readFile(join(source, 'package.json'), 'utf8')) as PackageManifest
+    for (const dependency of Object.keys(manifest.dependencies ?? {})) packages.add(dependency)
+    await copyPackage(source, packagePath(runtime, name))
+  }
+}
+
+/** Bundle the same-version upstream Windows helper, when installed or supplied by the packager. */
+async function copyComputerUseRuntime(): Promise<void> {
+  const source = process.env.DSH_COLLAB_CUA_DIRECTORY ?? join(root, 'packages/computer-use/cua-windows/native/bin/win-x64')
+  if (!existsSync(source)) {
+    if (process.env.DSH_COLLAB_CUA_DIRECTORY) throw new Error('lan-host-exe: DSH_COLLAB_CUA_DIRECTORY is missing')
+    console.warn('lan-host-exe: optional CUA helper absent. Set DSH_COLLAB_CUA_DIRECTORY to bundle it.')
+    return
+  }
+  const metadata = JSON.parse(await readFile(join(source, 'cua-helper.json'), 'utf8')) as {
+    version: string
+    architecture: string
+    sha256: string
+  }
+  const version = (JSON.parse(requireFile('packages/computer-use/cua-windows/package.json')) as PackageManifest).version
+  const checksum = createHash('sha256').update(await readFile(join(source, 'dsh-cua-windows.exe'))).digest('hex')
+  if (metadata.version !== version || metadata.architecture !== 'x64' || checksum !== metadata.sha256) {
+    throw new Error('lan-host-exe: Windows CUA helper version, architecture or checksum mismatch')
+  }
+  await cp(source, join(outputDirectory, 'cua'), { recursive: true })
+}
+
 async function build(options: BuildOptions): Promise<void> {
-  if (!options.skipBuild) await pnpm('run', 'build:lib:host')
+  if (!options.skipBuild) await pnpm('run', 'build:lib')
   await stageRuntime()
   await mkdir(outputDirectory, { recursive: true })
   await run(process.execPath, [resolve(root, 'node_modules/@yao-pkg/pkg/lib-es5/bin.js'), stage, '--sea', '--compress', options.compression, '--targets', target, '--output', outputExecutable, '--no-bytecode', '--public'])
+  // These binaries must be real files outside the SEA snapshot.
+  await cp(join(stage, 'node_modules', '@vscode', 'ripgrep-win32-x64', 'bin', 'rg.exe'), join(outputDirectory, 'dsh-collab-host-rg.exe'))
+  await copyOfficeRuntime()
+  await copyComputerUseRuntime()
+  await cp(join(root, 'LICENSE'), join(outputDirectory, 'LICENSE.txt'))
+  await cp(join(stage, 'node_modules/@vscode/ripgrep-win32-x64/LICENSE'), join(outputDirectory, 'LICENSE-ripgrep.txt'))
+  await cp(join(stage, 'node_modules/@deepseek-ai/dsh-agent-collab-mcp/cordis.lan-client.patch.yml'), join(outputDirectory, 'cordis.lan-client.patch.yml'))
   await cp(join(stage, 'cordis.lan-host.patch.yml'), join(outputDirectory, 'cordis.lan-host.patch.yml'))
   await writeFile(join(outputDirectory, 'dsh-collab-host.config.json'), `${JSON.stringify({
     DSH_COLLAB_ROOM_CODE: '',
     DSH_COLLAB_ROOM_BIND: '0.0.0.0',
     DSH_COLLAB_ROOM_PORT: 39875,
     DSH_COLLAB_ROOM_CWD: '',
+    DSH_COLLAB_CUA: '0',
     DSH_COLLAB_PERMISSION_MODE: 'workspace-write',
   }, null, 2)}\n`)
-  await writeFile(join(outputDirectory, 'README.txt'), [
-    'DeepSeek Harness 局域网协同 B 端',
-    '',
-    'B 端启动',
-    '1. 请保持本目录中的所有文件在一起。',
-    '2. 双击 dsh-collab-host.exe。窗口会显示 MCP 地址和房间码。',
-    '3. 把 MCP 地址和房间码提供给 A 端。',
-    '4. Windows 防火墙询问时，请允许专用网络访问 TCP 39875。',
-    '',
-    'B 端配置',
-    '编辑 dsh-collab-host.config.json 可以设置 DSH_COLLAB_ROOM_CWD。它表示 B 端允许操作的项目目录，留空时使用 EXE 所在目录。',
-    'DSH_COLLAB_ROOM_CODE 可以设置固定房间码。留空时每次启动自动生成六位房间码。',
-    '默认端口是 39875，默认权限模式是 workspace-write。',
-    '',
-    'A 端接入',
-    '在 A 端 DeepSeek Harness 仓库根目录打开 PowerShell，设置下面两个变量，然后启动 AI。',
-    '$env:DSH_COLLAB_ROOM_URL = \'http://<B电脑IP>:39875/mcp\'',
-    '$env:DSH_COLLAB_ROOM_CODE = \'<B端显示的房间码>\'',
-    'pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml',
-    '',
-    '使用终端界面时，把 web 改成 tui。修改变量后需要重启 A 端 AI 进程。',
-    '',
-    '本工具使用 DeepSeek Harness 原生 MCP 工具，通过房间码进行访问验证。',
-  ].join('\n') + '\n')
+  const manual = await readFile(join(root, 'scripts', 'lan-host-zh.txt'), 'utf8')
+  await writeFile(join(outputDirectory, 'README.txt'), '\uFEFF' + manual)
   console.log(`LAN host executable: ${outputExecutable}`)
 }
 

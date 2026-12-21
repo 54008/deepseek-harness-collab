@@ -8,15 +8,18 @@ import type { PermissionMode } from './index.ts'
 import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node'
 import type { CollabMcpServer } from './server.ts'
 
+/** Listener configuration and connection factory owned by the B profile. */
 export interface CollabLanRoomOptions {
   readonly permissionMode: PermissionMode
+  readonly cwd: string
   readonly host: string
   readonly port: number
   readonly roomCode?: string | undefined
   readonly signal: AbortSignal
-  readonly createAdapter: () => Promise<CollabMcpServer>
+  readonly createAdapter: (signal: AbortSignal) => Promise<CollabMcpServer>
 }
 
+/** A listening room with the code and actual port selected at startup. */
 export interface CollabLanRoom {
   readonly roomCode: string
   readonly port: number
@@ -25,9 +28,10 @@ export interface CollabLanRoom {
 
 interface RoomSession {
   id: string
+  readonly lifetime: AbortController
   readonly adapter: CollabMcpServer
   readonly transport: NodeStreamableHTTPServerTransport
-  closing: boolean
+  closing?: Promise<void>
 }
 
 function privateAddresses(): readonly string[] {
@@ -76,20 +80,32 @@ function roomUrl(host: string, port: number): string {
   return `http://${display}:${port}/mcp`
 }
 
-/** Start a stateful Streamable HTTP MCP room on a LAN interface. */
+/**
+ * Start a stateful Streamable HTTP MCP room on a LAN interface.
+ * @param ctx - Profile logging context.
+ * @param options - B-side port, workspace, authentication and session factory.
+ * @returns The listening room and its asynchronous shutdown operation.
+ */
 export async function startCollabLanRoom(ctx: Context, options: CollabLanRoomOptions): Promise<CollabLanRoom> {
   const roomCode = options.roomCode ?? generatedRoomCode()
   const sessions = new Map<string, RoomSession>()
-  let closed = false
+  let stopping: Promise<void> | undefined
+  const disposing = new Set<Promise<void>>()
 
-  const disposeSession = async (session: RoomSession): Promise<void> => {
-    if (session.closing) return
-    session.closing = true
+  const disposeSession = (session: RoomSession): Promise<void> => {
+    if (session.closing !== undefined) return session.closing
     sessions.delete(session.id)
-    await session.adapter.dispose().catch(() => undefined)
+    session.lifetime.abort()
+    const closing = Promise.resolve().then(() => session.adapter.dispose())
+      .catch(error => ctx.logger.warn('Cannot close LAN session: %s', error))
+      .finally(() => disposing.delete(closing))
+    session.closing = closing
+    disposing.add(closing)
+    return closing
   }
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    if (stopping !== undefined) return replyError(response, 503, 'Room is closing')
     const path = request.url?.split('?', 1)[0] ?? '/'
     if (request.method === 'GET' && path === '/room') {
       replyJson(response, 200, {
@@ -117,6 +133,11 @@ export async function startCollabLanRoom(ctx: Context, options: CollabLanRoomOpt
     const existing = sessionId === undefined ? undefined : sessions.get(sessionId)
     if (existing !== undefined) {
       await existing.transport.handleRequest(request, response)
+      if (request.method === 'DELETE' && response.statusCode < 300) await disposeSession(existing)
+      return
+    }
+    if (sessionId !== undefined) {
+      replyError(response, 404, 'Unknown MCP session')
       return
     }
     if (request.method !== 'POST') {
@@ -124,22 +145,24 @@ export async function startCollabLanRoom(ctx: Context, options: CollabLanRoomOpt
       return
     }
 
-    const adapter = await options.createAdapter()
+    const lifetime = new AbortController()
+    const adapter = await options.createAdapter(AbortSignal.any([options.signal, lifetime.signal]))
     const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: randomUUID })
-    const session: RoomSession = { id: '', adapter, transport, closing: false }
-    transport.onclose = () => { if (session.id !== '') void disposeSession(session) }
+    const session: RoomSession = { id: '', lifetime, adapter, transport }
+    transport.onclose = () => { void disposeSession(session) }
     try {
+      options.signal.throwIfAborted()
       await adapter.server.connect(transport)
       await transport.handleRequest(request, response)
       const id = transport.sessionId
-      if (id === undefined) {
-        await adapter.dispose()
+      if (id === undefined || options.signal.aborted || session.closing !== undefined) {
+        await disposeSession(session)
         return
       }
       session.id = id
       sessions.set(id, session)
     } catch (error) {
-      await adapter.dispose().catch(() => undefined)
+      await disposeSession(session)
       throw error
     }
   }
@@ -162,20 +185,23 @@ export async function startCollabLanRoom(ctx: Context, options: CollabLanRoomOpt
   const discoveryUrl = `http://${options.host === '0.0.0.0' ? (privateAddresses()[0] ?? '127.0.0.1') : options.host}:${port}/room`
   // The launcher may route structured logs away from the interactive terminal.
   // Keep the values needed by the other computer on stderr so the host can copy them.
-  process.stderr.write(`[agent-collab-mcp] LAN collaboration room ready\nURL: ${url}\nRoom code: ${roomCode}\nDiscovery: ${discoveryUrl}\n`)
-  ctx.logger.info('LAN collaboration room ready at %s with room code %s', url, roomCode)
-  ctx.logger.info('LAN room discovery endpoint is %s', discoveryUrl)
+  process.stderr.write(`[agent-collab-mcp] LAN collaboration room ready / 局域网房间已开启\nMCP URL: ${url}\nRoom code / 房间码: ${roomCode}\n工作目录: ${options.cwd}\n权限: ${options.permissionMode}\nDiscovery: ${discoveryUrl}\n`)
+  ctx.logger.info('LAN collaboration room ready at %s', url)
 
   const abort = (): void => { void close() }
   options.signal.addEventListener('abort', abort, { once: true })
-  async function close(): Promise<void> {
-    if (closed) return
-    closed = true
+  function close(): Promise<void> {
+    if (stopping !== undefined) return stopping
     options.signal.removeEventListener('abort', abort)
-    await Promise.all([...sessions.values()].map(disposeSession))
-    await new Promise<void>((resolve, reject) => {
-      server.close(error => error === undefined ? resolve() : reject(error))
-    }).catch(() => undefined)
+    stopping = (async () => {
+      const stopped = new Promise<void>((resolve) => { server.close(() => resolve()) })
+      await Promise.all([...sessions.values()].map(disposeSession))
+      server.closeAllConnections()
+      await stopped
+      await Promise.all(disposing)
+    })()
+    return stopping
   }
+  if (options.signal.aborted) await close()
   return { roomCode, port, close }
 }

@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+本分支增加了双机协同功能。请查看 [Windows 房主和 MCP 接入说明](packages/experimental/agent-collab-mcp/README.zh.md)，或[下载 Windows x64 发行包](https://github.com/54008/deepseek-harness-collab/releases)。
+
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 
 它构建于**一切皆插件**的架构之上，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512)。

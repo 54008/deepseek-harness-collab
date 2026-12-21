@@ -105,6 +105,7 @@ kind: "package-group"
 | [`sandbox-policy-git`](sandbox-policy-git/README.zh.md) | 为链接工作树中的 Session 授予仓库 Git 目录的写权限 | — |
 | [`exec-host-local`](exec-host-local/README.zh.md) | 通过托管的 Node 进程提供本地执行宿主 | 注册到 `ctx.execHosts` |
 | [`exec-host-ssh-config`](exec-host-ssh-config/README.zh.md) | 根据 OpenSSH Host 别名提供执行宿主 | 注册到 `ctx.execHosts` |
+| [`agent-collab-mcp`](agent-collab-mcp/README.zh.md) | 通过局域网房间和 SSH 执行主机使用原生 MCP 工具 | — |
 | [`exec-host`](exec-host/README.zh.md) | 在另一台机器上的守护进程中运行工具自有的函数，并支持回调 host 端处理函数 | `ctx.execHosts` |
 | [`exec-host-ssh`](exec-host-ssh/README.zh.md) | 通过 OpenSSH 到达执行宿主守护进程，并严格检查主机密钥 | 注册到 `ctx.execHosts` |
 | [`exec-host-policy`](exec-host-policy/README.zh.md) | 把 Session 的工具调用限制在为它添加的执行主机上，并让模型在这些主机之间切换 | `ctx.execHostPolicy` |

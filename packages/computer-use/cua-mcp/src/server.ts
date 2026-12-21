@@ -181,6 +181,45 @@ export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOpti
   const unregisterAnswerer = ctx.on('user-questions/request',
     createConsentAnswerer(options.consent, candidate => candidate === agent, elicitation))
 
+  const tools = createCuaMcpTools(ctx, agent)
+  server.setRequestHandler('tools/list', () => ({ tools: tools.list() }))
+  server.setRequestHandler('tools/call', (request, extra) => {
+    const { name, arguments: args = {} } = request.params
+    return tools.call(name, args, AbortSignal.any([options.signal, extra.mcpReq.signal]))
+  })
+
+  return {
+    server,
+    agent,
+    async dispose() {
+      unregisterAnswerer()
+      try {
+        await server.close()
+      } finally {
+        await tools.idle()
+        await handle.dispose()
+      }
+    },
+  }
+}
+
+/** Native Computer Use projection shared by standalone and room MCP transports. */
+export interface CuaMcpTools {
+  /** Current API reference, program and reset tools. */
+  list(): Tool[]
+  /** Dispatch one request against the owning Agent's program environment. */
+  call(name: string, args: Record<string, unknown>, signal: AbortSignal): CallToolResult | Promise<CallToolResult>
+  /** Join pending programs and resets before releasing the Agent. */
+  idle(): Promise<void>
+}
+
+/**
+ * Bind the Computer Use MCP tools to an existing Agent. The transport owns consent and Agent disposal.
+ * @param ctx - Host context with tools, Agents, attachments and system prompt.
+ * @param agent - Agent owning the native environment and consent grants.
+ * @returns The live Computer Use tools and their settlement boundary.
+ */
+export function createCuaMcpTools(ctx: Context, agent: Agent): CuaMcpTools {
   let calls = 0
   let queue: Promise<unknown> = Promise.resolve()
   const serialize = <T>(run: () => Promise<T>): Promise<T> => {
@@ -269,31 +308,20 @@ export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOpti
     return resetting
   }
 
-  server.setRequestHandler('tools/list', () => {
-    const definition = ctx.tools.get(PROGRAM_TOOL, agent)
-    return { tools: [REFERENCE_TOOL, ...definition === undefined ? [] : [projectProgramTool(definition)], RESET_TOOL] }
-  })
-  server.setRequestHandler('tools/call', (request, extra) => {
-    const { name, arguments: args = {} } = request.params
-    if (name === REFERENCE_TOOL.name) return apiReference()
-    if (name === RESET_TOOL.name) return resetEnvironment()
-    // The same judgement as tools/list: only the listed registration reaches the root registry.
-    if (name !== PROGRAM_TOOL || ctx.tools.get(PROGRAM_TOOL, agent) === undefined) return failure(`unknown tool ${JSON.stringify(name)}`)
-    return serialize(() => runTool(args, AbortSignal.any([options.signal, extra.mcpReq.signal])))
-  })
-
   return {
-    server,
-    agent,
-    async dispose() {
-      unregisterAnswerer()
-      try {
-        await server.close()
-      } finally {
-        await resetting
-        await queue
-        await handle.dispose()
-      }
+    list() {
+      const definition = ctx.tools.get(PROGRAM_TOOL, agent)
+      return [REFERENCE_TOOL, ...definition === undefined ? [] : [projectProgramTool(definition)], RESET_TOOL]
+    },
+    call(name, args, signal) {
+      if (name === REFERENCE_TOOL.name) return apiReference()
+      if (name === RESET_TOOL.name) return resetEnvironment()
+      if (name !== PROGRAM_TOOL || ctx.tools.get(PROGRAM_TOOL, agent) === undefined) return failure(`unknown tool ${JSON.stringify(name)}`)
+      return serialize(() => runTool(args, signal))
+    },
+    async idle() {
+      await resetting
+      await queue
     },
   }
 }

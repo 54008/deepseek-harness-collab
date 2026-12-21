@@ -1,5 +1,5 @@
 ---
-description: "通过 MCP stdio 或局域网房间暴露 DeepSeek Harness 原生执行主机工具。"
+description: "让 A 机的 AI 通过私有局域网或 SSH 使用 B 机的 DeepSeek Harness 原生工具。"
 kind: "package-bundle"
 ---
 
@@ -7,60 +7,129 @@ kind: "package-bundle"
 
 [English](README.md) | 中文
 
-## 摘要
+## 概述
 
-`collab-mcp` profile 让外部 Agent 通过 SSH 或局域网房间使用另一台机器。本机被有意排除。运行外部 Agent 的 A 进程已经由自己的 DeepSeek Harness 工具控制本机，这个 MCP 服务只提供双机协同中的远程一侧。
+A 机运行 AI，保留自己的本机工具。B 机创建房间，在 B 的 Harness 会话里执行每个 `mcp__collab__*` 调用。Windows x64 版自带房主程序、ripgrep 和 Office 运行环境。执行命令、编辑文件和转换文档都无需在 B 配置 API Key。
 
+## 目录
+
+- [使用本包](#use-this-package)
+- [只允许远程主机](#remote-only-policy)
+- [实现方式](#understand-the-implementation)
+- [模型体验](#model-experience)
+- [已知限制与延后工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
 ## 使用本包
 
-```sh
-pnpm run build
-dsh --profile collab-mcp
-```
+### 在 Windows 上启动 B 端
 
-profile 从 `~/.ssh/config` 发现 SSH 别名。`DSH_COLLAB_SSH_HOSTS` 设置逗号分隔的允许列表，`DSH_COLLAB_SSH_CONFIG` 指定其他 SSH 配置文件。`DSH_COLLAB_PERMISSION_MODE` 支持 Harness 原生的 `read-only`、`workspace-write` 和 `danger-full-access`，默认值为 `workspace-write`。
+1. 从 [Releases](https://github.com/54008/deepseek-harness-collab/releases) 下载 Windows x64 压缩包，完整解压到可写目录。保留 EXE、两个 YAML 文件、配置、搜索程序和运行环境目录。
+2. 使用已有项目时，编辑 `dsh-collab-host.config.json`，将 `DSH_COLLAB_ROOM_CWD` 设为实际存在的目录，例如 `D:/projects/demo`。留空会在 EXE 旁创建 `workspace`。相对路径从 EXE 所在目录解析。程序要放在项目外。
+3. 双击 `dsh-collab-host.exe`，核对窗口里的工作目录、MCP URL 和房间码。请仅在受信任的专用网络放行 TCP 39875，并保持窗口开启。
+4. 升级时请解压到新目录，重新指向原项目。A 端使用新的房间码重新连接。如果客户端缓存了工具列表，请刷新列表或重启 AI。
 
-### 局域网创建房间和加入房间
-
-在 B 机启动房主 overlay。房主会监听局域网 MCP 地址并打印房间码。
+用源码启动 B 端时，请先安装仓库依赖，然后在仓库根目录用 PowerShell 运行以下命令。源码启动时默认使用当前目录。
 
 ```powershell
-$env:DSH_COLLAB_ROOM_CODE = '123456'
+$env:DSH_COLLAB_ROOM_CWD = 'D:/projects/demo'
 pnpm dsh --profile collab-mcp --patch packages/experimental/agent-collab-mcp/cordis.lan-host.patch.yml
 ```
 
-在 A 机设置 B 打印的 URL 和房间码，然后把加入 overlay 加到运行模型的 profile。
+### 让 A 端接入
+
+在 A 端已安装依赖的仓库根目录运行以下命令。把 URL 和房间码替换成 B 端窗口显示的值。
 
 ```powershell
 $env:DSH_COLLAB_ROOM_URL = 'http://192.168.1.20:39875/mcp'
-$env:DSH_COLLAB_ROOM_CODE = '123456'
+$env:DSH_COLLAB_ROOM_CODE = '<room-code>'
 pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
 ```
 
-房间通过 `Authorization: Bearer <房间码>` 校验请求。每个 MCP 会话在 B 机拥有独立的原生 DSH Agent，断开后会释放。这个模式面向受信任的私有局域网测试。
+其他 MCP 客户端可选择 Streamable HTTP，填写相同的 URL 和请求头 `Authorization: Bearer <房间码>`。访问 `http://<B的IP>:39875/room` 可检查连通性。访问 `/mcp` 需要房间码。若显示的是虚拟网卡地址，换成 B 机实际使用的局域网 IP。
 
-MCP 服务会动态投影所有声明了 execution host 模式的 DSH 原生注册项。本 profile 中包括原生的 `list_host`、`change_host`、文件、搜索、Bash 和 job 工具。Harness 新增带主机模式的工具后会自动出现，不需要再维护一份适配器白名单。没有主机模式的工具继续留在调用方的 A 进程中。
+让 AI 用 `mcp__collab__pwsh` 执行 `Get-Location` 和 `$PSVersionTable.PSVersion`，再创建一个测试文件，用 `mcp__collab__grep` 搜索文件内容。在 B 端核对路径和文件。A 的普通本机命令仍在 A 执行。
 
-外部客户端得到原生 schema，包括 Bash 沙箱可选字段、参数校验、文件语义、shell 结果格式、主机路由、取消和重连行为。适配层调用 `ctx.tools.execute()`，不重新实现 shell、文件或 job 协议。当前原生 `pwsh` 工具没有 execution host 绑定，因此不会暴露它。
+### 原生工具与使用条件
 
+| 功能 | B 端使用方式 |
+| --- | --- |
+| 命令和搜索 | Windows 使用 `pwsh`，优先 PowerShell 7，缺少时使用 Windows PowerShell 5.1。POSIX 使用 `bash`。请保留 EXE 旁的 `dsh-collab-host-rg.exe` 供 `glob` 和 `grep` 使用。 |
+| 长时间命令 | 设置 `run_in_background`，或记录前台命令超时后返回的任务 ID。在同一 MCP 会话内使用 `job_list`、`job_output`、`job_kill`。项目所需的编译器和 SDK 要装在 B 端。 |
+| 持久会话 | `pwsh_persistent` 或 `bash_persistent` 可以保留变量。交互式终端使用 `terminal_open` 和参数 `{"type":"shell"}`，再用返回的会话 ID 调用 `terminal_send`、`terminal_read`、`terminal_signal` 或 `terminal_close`。 |
+| Office | 调用 `skill` 并传入 `{"name":"office"}`，刷新工具列表后可用 `document_render`、`document_convert` 和 `document_recalculate`。脚本使用自己的 Python。配置 `DSH_PRIMARY_RUNTIME` 后还会启用 `load_workspace_dependencies`。 |
+| 联网和代理 | `web_fetch` 使用原生 HTTP 服务。要使用 `web_search`、让子代理执行模型任务或让定时任务生成模型回复，请在 B 端配置 `DEEPSEEK_API_KEY`。`DSH_COLLAB_MODEL` 默认为 `deepseek-flash`。委派给 B 的模型任务可能产生 API 费用。 |
+| 团队和调度 | 团队任务、会话列表、目标、待办和定时任务均使用原生服务。会话和任务数据按 B 的目录及权限模式隔离。定时投递需要房主程序保持运行。 |
+| 可选组件 | 将 `DSH_COLLAB_LSP_SERVERS` 设为 JSON 格式的[原生语言服务器配置表](../../lsp/lsp-stdio/README.zh.md)。支持桌面操作的主机可将 `DSH_COLLAB_CUA` 设为 `"1"`，应用权限由 B 端确认。 |
+| 人工交互 | 提问、目标修改和提权请求会显示在 B 端控制台。请核对完整请求后再按提示输入 `YES`。没有获得人工许可时，原生授权策略会拒绝操作。 |
+
+<a id="remote-only-policy"></a>
 ## 只允许远程主机
 
-profile 不包含 `dsh-exec-host-local` 行。连接建立时读取注册的 SSH 主机，通过 `ctx.execHostPolicy.setAllowedHosts` 只记录远程主机，并选择第一台远程主机。原生 `exec-host-policy` 的 switch 模式负责 `list_host`、`change_host` 以及所有支持远程主机的工具绑定。本机不在 Session 的允许列表中，原生策略会在工具执行前拒绝本机目标。
+房间使用明文 HTTP 和 Bearer 房间码。请仅在受信任的专用网络使用，勿将端口映射到公网，私下传递房间码。`DSH_COLLAB_ROOM_CODE` 留空时每次启动生成六位数字。需要固定房间码时，建议设置更长的随机值。`DSH_COLLAB_ROOM_BIND` 和 `DSH_COLLAB_ROOM_PORT` 控制监听地址和端口。
 
+`DSH_COLLAB_PERMISSION_MODE` 默认为 `workspace-write`。Windows 原生 ACL 沙箱限制进程写入，Harness 也可能允许写入临时目录。读取和网络访问可能超出项目范围。需要限制写入时用 `read-only`。`danger-full-access` 会关闭沙箱。EXE 默认将自身配置保存在 `~/.dsh-collab`，可用 `DSH_HOME` 覆盖。
+
+不加局域网补丁运行 `pnpm dsh --profile collab-mcp` 时，启动独立的 SSH stdio 适配器。它从 `~/.ssh/config` 发现别名。`DSH_COLLAB_SSH_CONFIG` 可指定另一份配置文件，`DSH_COLLAB_SSH_HOSTS` 可设置逗号分隔的允许列表。只有 SSH 远程主机能被选择。stdio 只提供支持执行主机路由的工具，包括 POSIX Bash。Windows 原生 PowerShell 请使用局域网房间。
+
+<a id="understand-the-implementation"></a>
 ## 实现方式
 
-每个 MCP stdio 连接拥有一个不运行模型回合的 DSH Agent。Agent 只拥有 Session 和原生工具作用域。`tools/list` 从原生注册表动态读取定义并投影为 MCP 工具。`tools/call` 原样把参数交给 `ctx.tools.execute()`，继续使用原生沙箱、工作目录、文件版本保护、结果渲染和错误处理。只有 MCP 服务和所有原生调用都结算后，连接才会释放 Agent。
+A 端复用 Harness MCP 客户端。每个通过认证的连接在 B 端拥有一个 Agent。服务端按当前注册表生成 `tools/list`，技能激活后通知客户端刷新。普通调用交给 `ctx.tools.execute()`。参数、校验、任务管理、取消和结果渲染由原生工具负责。桌面操作复用官方独立 MCP 的工具接口、授权和重置机制。关闭 MCP 会话后释放对应的 Agent。
 
-## 限制
+### 构建和验证
 
-- 远程机器需要可用的 OpenSSH 和受信任的主机密钥。
-- `bash` 支持 POSIX execution host。远程 Windows 主机会由原生 bash 工具报告平台不支持。
-- 远程命令的沙箱能力取决于 execution host daemon 的 runner。Windows 远程主机没有进程沙箱 runner 时需要 `danger-full-access`。
-- 沙箱提权遵循 Harness 原生审批路径。这个 stdio server 没有人类审批界面，因此没有审批提供方批准时，要求更宽权限的调用会由原生策略拒绝。远程流程需要取消常驻沙箱时，设置 `DSH_COLLAB_PERMISSION_MODE=danger-full-access`。
+在 Windows x64 上运行以下命令。需要把可选桌面助手一起打包时，将 `DSH_COLLAB_CUA_DIRECTORY` 指向匹配版本下包含 `cua-helper.json` 的 `native/bin/win-x64` 目录。也可以运行时通过 `DSH_COLLAB_CUA_HELPER` 指定已安装的助手程序。
+
+```powershell
+pnpm run build:lan-host-exe -- --compress GZip
+node scripts/check-lan-mcp.mjs
+node scripts/check-lan-mcp.mjs --read-only
+```
+
+脚本在回环地址启动 B 端，发出真实 MCP 请求，随后清理独立测试项目。加 `--source` 测试源码启动方式。安装桌面助手后可加 `--read-only --extras` 检查可选工具注册，并在桌面运行环境中执行算术表达式，全程不操作桌面。
 
 ## 延伸阅读
 
-- [Execution host policy](../exec-host-policy/README.zh.md)
-- [Execution host registry](../exec-host/README.zh.md)
-- [SSH execution host](../exec-host-ssh/README.zh.md)
+- [Windows 沙箱](../../sandbox/sandbox-windows-acl/README.zh.md)
+- [原生 PowerShell](../../shell/tool-pwsh/README.zh.md)
+- [执行主机策略](../exec-host-policy/README.zh.md)
 - [SSH 配置发现](../exec-host-ssh-config/README.zh.md)
+
+<a id="model-experience"></a>
+## 模型体验
+
+### 外部框架的模型
+
+#### 模型看到什么
+
+A 端 AI 看到房间中已注册的工具参数和客户端添加的前缀，例如 Windows 上的 `mcp__collab__pwsh`。原生结果包含工作目录、任务 ID、文本和图片块。加载 Office 技能会在当前会话中增加三个工具。
+
+#### Token 影响
+
+客户端把工具参数定义加入模型请求时会占用上下文。较长的命令结果和文档图片也会消耗上下文。可通过限制搜索范围和指定文档页码控制结果大小。
+
+#### KV Cache 影响
+
+插件或凭据改变工具可用性前，会话中的工具列表保持稳定。如果客户端在提示词中包含完整列表，加载 Office 技能后可能需要重新计算部分前缀。
+
+<a id="known-limitations-and-deferred-work"></a>
+## 已知限制与延后工作
+
+- 局域网 HTTP 明文传输房间码和工具结果。请仅在受信任的私有网络使用。
+- Windows PowerShell 5.1 在只读模式下可能进入受限语言模式，导致中文输出乱码或出现编码警告。
+- SSH 守护进程缺少 Windows 进程沙箱。要使用原生 ACL 约束，请在 B 端运行 Windows 局域网房主程序。
+- 模型任务、语言服务器和桌面访问需要对应的凭据、程序或用户授权。桌面操作默认关闭。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>供维护者参考，点击展开</summary>
+
+Windows 发行包把 Office 引擎和 ESM 工作线程文件放在磁盘上。分发前请用 `node scripts/check-lan-mcp.mjs <path-to-dsh-collab-host.exe>` 测试解压后的目录。
+
+</details>

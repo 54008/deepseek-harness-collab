@@ -62,16 +62,31 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-agent-collab-mcp`
 
-- `inject`: `execHosts` · `execHostPolicy` · `agents` · `tools` · `attachments` · `cmdlineArgs` · `appReady` · `appExit` · `profileContext`
+- `inject`: `execHosts` · `execHostPolicy` · `agents` · `tools` · `attachments` · `systemPrompt` · `cmdlineArgs` · `appReady` · `appExit` · `profileContext`
 - `source`: [`packages/experimental/agent-collab-mcp/src/index.ts`](../packages/experimental/agent-collab-mcp/src/index.ts)
 
 ```ts config-catalog
+/** Validated settings for the collaboration frontend. */
 export interface Config {
-  /** Default policy sent to remote native file and shell tools. */
+  /** Default policy sent to native file and shell tools. */
   permissionMode: PermissionMode
+  /** `stdio` serves one MCP client. `lan-host` creates a private LAN MCP room. */
+  mode: CollabTransportMode
+  /** Workspace on the computer hosting the LAN room. */
+  roomCwd?: string
+  /** LAN bind address used by `lan-host`. */
+  httpHost: string
+  /** LAN TCP port used by `lan-host`. */
+  httpPort: number
+  /** Shared room code. Omission generates a six digit code at startup. */
+  roomCode?: string
 }
 
+/** Initial sandbox policy applied to a connected Agent. */
 export type PermissionMode = 'read-only' | 'workspace-write' | 'danger-full-access'
+
+/** Transport and host ownership selected by the startup profile. */
+export type CollabTransportMode = 'stdio' | 'lan-host'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-agent-collab-mcp -->
 
@@ -5700,6 +5715,8 @@ export interface Config {
 ```ts config-catalog
 /** Configuration for the persistent Bash tool. */
 export interface Config {
+  /** Alternate name when composed alongside the one-shot shell tool. */
+  toolName?: string
   /** PTY backend used for each owner-isolated persistent shell (default `shell`). */
   backendType?: string
   /** Wall-clock limit for one command (default 300000). */
@@ -5949,6 +5966,8 @@ export interface Config {
 ```ts config-catalog
 /** Configuration for the persistent pwsh tool. */
 export interface Config {
+  /** Alternate name when composed alongside the one-shot shell tool. */
+  toolName?: string
   /** PTY backend used for each owner-isolated persistent shell (default `shell`). */
   backendType?: string
   /** Wall-clock limit for one command (default 300000). */

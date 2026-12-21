@@ -30,6 +30,7 @@ const POLL_INTERVAL_MS = 25
 const DEFAULT_DESCRIPTION = 'Run commands in a persistent bash shell. State, including the current directory and exported environment variables, persists across calls for this agent.'
 
 interface ResolvedConfig {
+  toolName: string
   backendType: string
   timeoutMs: number
   maxOutputChars: number
@@ -415,7 +416,7 @@ function registerPersistentBash(ctx: Context, config: ResolvedConfig): void {
   }
 
   ctx.tools.register(defineTool({
-    name: 'bash',
+    name: config.toolName,
     description: config.description,
     parameters: {
       command: {
@@ -446,6 +447,8 @@ export const inject = ['tools', 'terminals', 'workingDirectory']
 
 /** Configuration for the persistent Bash tool. */
 export interface Config {
+  /** Alternate name when composed alongside the one-shot shell tool. */
+  toolName?: string
   /** PTY backend used for each owner-isolated persistent shell (default `shell`). */
   backendType?: string
   /** Wall-clock limit for one command (default 300000). */
@@ -458,6 +461,7 @@ export interface Config {
 
 /** Runtime configuration schema for the persistent Bash tool. */
 export const Config: z<Config> = z.object({
+  toolName: z.string().pattern(/^[a-zA-Z0-9_-]+$/).default('bash'),
   backendType: z.string().default('shell'),
   timeoutMs: z.number().default(300_000),
   maxOutputChars: z.number().default(16_000),
@@ -467,6 +471,7 @@ export const Config: z<Config> = z.object({
 /** Register one owner-scoped persistent `bash` tool. */
 export function apply(ctx: Context, config: Config): void {
   const resolved: ResolvedConfig = {
+    toolName: config.toolName ?? 'bash',
     backendType: config.backendType ?? 'shell',
     timeoutMs: config.timeoutMs ?? 300_000,
     maxOutputChars: config.maxOutputChars ?? 16_000,

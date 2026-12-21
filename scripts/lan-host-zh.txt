@@ -1,0 +1,41 @@
+DeepSeek Harness 双机协同 · Windows x64 房主
+
+一、B 端开房
+1. 请将整个 ZIP 解压到本机可写的独立目录，例如 D:\dsh-room。不要从压缩软件里直接运行。
+2. 默认会自动创建程序旁边的 workspace 文件夹作为 B 端工作区。可以把项目放进去。
+   已有项目可先修改 dsh-collab-host.config.json，把 DSH_COLLAB_ROOM_CWD 设为项目目录。
+   例如 "DSH_COLLAB_ROOM_CWD": "D:/projects/demo"。请用正斜杠，路径需要存在。
+   程序和配置要放在项目外。升级时请将新版解压到新目录，避免覆盖旧项目和配置。
+3. 双击 dsh-collab-host.exe，记下窗口中的 MCP URL、房间码、工作目录和权限。
+   防火墙如有提示，只在受信任的专用网络放行 TCP 39875。关闭房主窗口即可停止。
+4. 保留同目录的搜索程序 dsh-collab-host-rg.exe、office、cua 和两个 YAML 文件。
+
+二、A 端接入
+在装好依赖的本仓库根目录打开 PowerShell，按 B 窗口替换下面两个值后运行。
+
+$env:DSH_COLLAB_ROOM_URL = 'http://<B的局域网IP>:39875/mcp'
+$env:DSH_COLLAB_ROOM_CODE = '<B窗口显示的房间码>'
+pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+
+使用其他 MCP 客户端时，选择 Streamable HTTP，URL 填 B 显示的完整 /mcp 地址。
+请求头名称为 Authorization，值为 Bearer 加一个空格再加房间码。A 不需要启动房主程序。
+每次 B 重启后按新房间码重新连接。客户端如有缓存，请刷新工具列表或重启 A 端 AI。
+访问 B 地址中的 /room 可以检查网络是否连通，此接口不显示房间码。
+
+三、第一次验证
+请 AI “只用 mcp__collab__pwsh 在 B 端执行 Get-Location 和 $PSVersionTable.PSVersion，
+再写入 collab-check.txt，用 mcp__collab__grep 查找文件里的内容，报告 B 的实际路径。”
+A 的普通本机工具仍由 A 自己管理。Windows 调用 pwsh，持久变量用 pwsh_persistent。
+执行时间较长的编译可以设置 run_in_background，然后用 job_list、job_output 或 job_kill。
+terminal_open 使用 {"type":"shell"}。加载 skill 的 {"name":"office"} 后会增加三个文档工具。
+
+四、权限和可选功能
+默认 workspace-write 沿用 Harness 的原生文件策略和 Windows ACL 沙箱。系统临时区可能可写，
+读操作与网络访问并非完全隔离。仅在受信任的私有局域网使用，HTTP 不加密，不要映射至公网。
+留空房间码会自动生成六位数。可在 JSON 中配置更长的随机房间码。不要把真实房间码提交到 Git。
+临时提权由 B 的人在窗口中核对并输入 YES 确认，没有批准则拒绝。只读测试可设 read-only。
+只读模式下 Windows PowerShell 5.1 可能进入受限语言模式，产生编码警告或中文乱码。
+Web 搜索和需要模型回复的子代理、定时任务使用 B 自己的 DEEPSEEK_API_KEY。普通命令无需密钥。
+DSH_COLLAB_CUA 默认是 "0"。只有需要桌面协助时才改为 "1" 并重启，应用访问仍需原生授权。
+Office 脚本可使用项目的 Python。已配置 DSH_PRIMARY_RUNTIME 时还可使用 load_workspace_dependencies。
+语言服务器配置使用 DSH_COLLAB_LSP_SERVERS。详细说明请看仓库中 agent-collab-mcp 的 README.zh.md。

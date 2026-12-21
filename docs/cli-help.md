@@ -108,15 +108,17 @@ Invocations: `dsh collab-mcp --help`, `dsh --profile collab-mcp --help`
 ```text
 Usage: dsh --profile collab-mcp [options]
 
-Serve DeepSeek Harness native tools for SSH execution hosts over stdio.
+Serve DeepSeek Harness native collaboration tools over stdio or a private LAN
+room.
 
 Options:
   -h, --help  display help for command
 
 Examples:
-  dsh --profile collab-mcp                                  serve one MCP client until it closes stdin
-  DSH_COLLAB_SSH_HOSTS=build,test dsh --profile collab-mcp   allow only selected SSH aliases
+  dsh --profile collab-mcp                                  serve one stdio MCP client
+  DSH_COLLAB_SSH_HOSTS=build,test dsh --profile collab-mcp   allow selected SSH aliases
   DSH_COLLAB_PERMISSION_MODE=danger-full-access dsh --profile collab-mcp  allow unconfined remote commands
+  DSH_COLLAB_ROOM_CODE=123456 dsh --profile collab-mcp --patch cordis.lan-host.patch.yml  create a LAN room
 
 ```
 

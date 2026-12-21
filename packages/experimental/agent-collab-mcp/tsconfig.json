@@ -97,6 +97,24 @@
     },
     {
       "path": "../../llm/llm"
+    },
+    {
+      "path": "../../core/agent-default-model"
+    },
+    {
+      "path": "../../interaction/user-questions"
+    },
+    {
+      "path": "../../interaction/user-approval"
+    },
+    {
+      "path": "../../core/session"
+    },
+    {
+      "path": "../../util/brand"
+    },
+    {
+      "path": "../../computer-use/cua-mcp"
     }
   ]
 }

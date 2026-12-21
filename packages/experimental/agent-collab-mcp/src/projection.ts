@@ -8,7 +8,14 @@ function text(value: string): CallToolResult['content'][number] {
   return { type: 'text', text: value }
 }
 
-/** Preserve the native rendered content and translate only DSH-specific image references to MCP blocks. */
+/**
+ * Translate native text and image references into MCP content blocks.
+ * @param result - Settled native execution result.
+ * @param deferred - Additional context emitted by the same tool batch.
+ * @param attachments - B-side image reader for session references.
+ * @param signal - Connection and request lifetime.
+ * @returns Rendered MCP content and the native error flag.
+ */
 export async function projectToolResult(
   result: ToolExecutionResult,
   deferred: readonly UserMessage[],

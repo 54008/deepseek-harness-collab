@@ -1,27 +1,277 @@
-# Private LAN room host overlay. Run this on B with the room code in the environment.
-# The local provider is represented as an execution host named lan-room. The
-# collaboration Agent still sees only an execution-host target, so all exposed
-# calls continue through the native Harness execution-host path.
-
+# Run on B only. The only allowed machine is this host. No SSH discovery or relay daemon.
 - insert:
     - id: exec-host-ssh-config
       name: '@deepseek-ai/dsh-exec-host-ssh-config'
       disabled: true
-
-    - id: lan-room-host
-      name: '@deepseek-ai/dsh-exec-host-local'
+    - id: exec-host-policy
+      name: '@deepseek-ai/dsh-exec-host-policy'
       config:
-        handle: lan-room
-        displayName: LAN room
-        cwd: !!js process.env.DSH_COLLAB_ROOM_CWD ?? process.cwd()
-        node: !!js process.env.DSH_COLLAB_HOST_EXECUTABLE ?? process.execPath
-        daemon: !!js process.env.DSH_COLLAB_HOST_DAEMON
+        style: switch
+        localAlias: lan-room
+
+    - id: session-persistence-jsonl
+      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      config:
+        root: !!js dshHomePath('collab-mcp', process.getBuiltinModule('node:crypto').createHash('sha256').update(JSON.stringify([process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.'), process.env.DSH_COLLAB_PERMISSION_MODE || 'workspace-write'])).digest('hex'), 'sessions')
+    - id: storage
+      name: '@deepseek-ai/dsh-storage'
+    - id: storage-json
+      name: '@deepseek-ai/dsh-storage-json'
+      config:
+        root: !!js dshHomePath('collab-mcp', process.getBuiltinModule('node:crypto').createHash('sha256').update(JSON.stringify([process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.'), process.env.DSH_COLLAB_PERMISSION_MODE || 'workspace-write'])).digest('hex'), 'storages')
+    - id: storage-domain
+      name: '@deepseek-ai/dsh-storage-domain'
+      config:
+        backend: json
+    # Session activation is also needed for scheduled deliveries after a client disconnects.
+    - id: typert
+      name: '@deepseek-ai/dsh-typert-registry'
+    - id: typert-gateway
+      name: '@deepseek-ai/dsh-api-gateway'
+    - id: remote-access
+      name: '@deepseek-ai/dsh-api-remote-access'
+    - id: commands
+      name: '@deepseek-ai/dsh-commands'
+    - id: connection
+      name: '@deepseek-ai/dsh-client-connection'
+    - id: file-upload
+      name: '@deepseek-ai/dsh-client-file-upload'
+    - id: workspace
+      name: '@deepseek-ai/dsh-workspace'
+    - id: session-controller
+      name: '@deepseek-ai/dsh-api-session-controller'
+    - id: tool-session-control
+      name: '@deepseek-ai/dsh-tool-session-control'
+    - id: tool-session-list
+      name: '@deepseek-ai/dsh-tool-session-list'
+    - id: session-query
+      name: '@deepseek-ai/dsh-session-query-sqlite'
+      config:
+        path: ':memory:'
+        openAt: first-search
+    - id: tool-session-query
+      name: '@deepseek-ai/dsh-tool-session-query'
+
+    # Resolve relative paths on B. The session's canonical cwd owns the policy root.
+    - id: sandbox-policy
+      name: '@deepseek-ai/dsh-sandbox-policy'
+      config:
+        mode: !!js process.env.DSH_COLLAB_PERMISSION_MODE ?? 'workspace-write'
+        workspaceRoot: !!js process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.')
+    - id: fs-sandbox
+      name: '@deepseek-ai/dsh-fs-sandbox'
+      config:
+        cwd: !!js process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.')
+    - id: approval
+      name: '@deepseek-ai/dsh-user-approval'
+      config:
+        policy: ask
+    - id: user-questions
+      name: '@deepseek-ai/dsh-user-questions'
+    - id: tool-ask-user
+      name: '@deepseek-ai/dsh-tool-ask-user'
+    - id: bash-sandbox
+      name: '@deepseek-ai/dsh-bash-sandbox'
+      disabled: !!js process.platform === 'win32'
+      config:
+        cwd: !!js process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.')
+    - id: tool-bash
+      name: '@deepseek-ai/dsh-tool-bash'
+      disabled: !!js process.platform === 'win32'
+    - id: pwsh-sandbox
+      name: '@deepseek-ai/dsh-pwsh-sandbox'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        cwd: !!js process.getBuiltinModule('node:path').resolve(process.env.DSH_COLLAB_ROOM_CWD || '.')
+    - id: tool-pwsh
+      name: '@deepseek-ai/dsh-tool-pwsh'
+      disabled: !!js process.platform !== 'win32'
+
+    # Job results stay with job_output. They must not wake a second model on B.
+    - id: tool-jobs
+      name: '@deepseek-ai/dsh-tool-jobs'
+      config:
+        completionDelivery: quiet
+        inlineOutputBytes: 0
+
+    - id: terminal
+      name: '@deepseek-ai/dsh-terminal'
+    - id: terminal-bash
+      name: '@deepseek-ai/dsh-terminal-bash'
+      config:
+        shellDialect: !!js "process.platform === 'win32' ? 'pwsh' : 'bash'"
+    - id: tool-terminal
+      name: '@deepseek-ai/dsh-tool-terminal'
+    - id: tool-bash-persistent
+      name: '@deepseek-ai/dsh-tool-bash-persistent'
+      disabled: !!js process.platform === 'win32'
+      config:
+        toolName: bash_persistent
+    - id: tool-pwsh-persistent
+      name: '@deepseek-ai/dsh-tool-pwsh-persistent'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        toolName: pwsh_persistent
+    - id: worktree
+      name: '@deepseek-ai/dsh-experimental-worktree'
+    - id: tool-worktree
+      name: '@deepseek-ai/dsh-experimental-tool-worktree'
+    - id: tool-str-replace-editor
+      name: '@deepseek-ai/dsh-tool-str-replace-editor'
+    - id: plugin-manager
+      name: '@deepseek-ai/dsh-plugin-manager'
+    - id: tool-plugin-manager
+      name: '@deepseek-ai/dsh-plugin-manager/tools'
+    - id: plugin-market
+      name: '@deepseek-ai/dsh-plugin-market'
+    - id: tool-plugin-market
+      name: '@deepseek-ai/dsh-plugin-market/tools'
+    - id: cordis-host-runner
+      name: '@deepseek-ai/dsh-cordis-host-runner'
+    - id: tool-cordis
+      name: '@deepseek-ai/dsh-tool-cordis'
+
+    # The language server executable and extension map are chosen on B.
+    - id: lsp
+      name: '@deepseek-ai/dsh-lsp'
+      disabled: !!js "!process.env.DSH_COLLAB_LSP_SERVERS"
+    - id: lsp-stdio
+      name: '@deepseek-ai/dsh-lsp-stdio'
+      disabled: !!js "!process.env.DSH_COLLAB_LSP_SERVERS"
+      config:
+        servers: !!js JSON.parse(process.env.DSH_COLLAB_LSP_SERVERS || '{}')
+    - id: tool-lsp
+      name: '@deepseek-ai/dsh-tool-lsp'
+      disabled: !!js "!process.env.DSH_COLLAB_LSP_SERVERS"
+
+    - id: skill
+      name: '@deepseek-ai/dsh-skill'
+    - id: skill-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+    - id: tool-skill
+      name: '@deepseek-ai/dsh-tool-skill'
+    - id: workspace-dependencies
+      name: '@deepseek-ai/dsh-tool-workspace-dependencies'
+      disabled: !!js "!process.env.DSH_PRIMARY_RUNTIME"
+      config:
+        source: !!js process.env.DSH_PRIMARY_RUNTIME
+        root: !!js dshHomePath('collab-mcp', 'runtimes', 'primary')
+    - id: skill-office
+      name: '@deepseek-ai/dsh-skill-office'
+      config:
+        pythonEnvironment: !!js "process.env.DSH_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
+    - id: office-kit
+      name: '@deepseek-ai/dsh-office-kit'
+      config:
+        outputDirectory: !!js dshHomePath('collab-mcp', 'office-outputs')
+    - id: tool-document
+      name: '@deepseek-ai/dsh-tool-document'
+    - id: tool-present
+      name: '@deepseek-ai/dsh-tool-present'
+
+    # Ordinary MCP calls do not need a model. Delegated work and Web Search use B's own credentials.
+    - id: credentials
+      name: '@deepseek-ai/dsh-credentials-local'
+    - id: deepseek-auth
+      name: '@deepseek-ai/dsh-deepseek-auth'
+    - id: llm-deepseek
+      name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+    - id: agent-default-model
+      name: '@deepseek-ai/dsh-agent-default-model'
+      config:
+        provider: deepseek-official
+        model: !!js process.env.DSH_COLLAB_MODEL || 'deepseek-flash'
+    - id: web
+      name: '@deepseek-ai/dsh-web'
+      config:
+        fetchProvider: http
+    - id: web-search-deepseek
+      name: '@deepseek-ai/dsh-web-search-deepseek'
+      config:
+        apiKeyEnv: DEEPSEEK_API_KEY
+    - id: web-deepseek-api
+      name: '@deepseek-ai/dsh-web-deepseek-api'
+    - id: web-fetch-http
+      name: '@deepseek-ai/dsh-web-fetch-http'
+    - id: tool-web
+      name: '@deepseek-ai/dsh-tool-web'
+      config:
+        fetch: true
+        searchTimeoutMs: 60000
+
+    - id: tool-timeouts
+      name: '@deepseek-ai/dsh-tool-call-timeout-policy'
+    - id: goal
+      name: '@deepseek-ai/dsh-goal'
+    - id: tool-goal
+      name: '@deepseek-ai/dsh-tool-goal'
+    - id: tool-todo
+      name: '@deepseek-ai/dsh-tool-todo'
+      config:
+        allowParallelInProgress: true
+    - id: subagent
+      name: '@deepseek-ai/dsh-subagent'
+    - id: subagent-spawn-in-process
+      name: '@deepseek-ai/dsh-subagent-spawn-in-process'
+      config:
+        providerName: spawn
+    - id: subagent-fork-in-process
+      name: '@deepseek-ai/dsh-subagent-fork-in-process'
+      config:
+        providerName: fork
+    - id: tool-subagent-control
+      name: '@deepseek-ai/dsh-tool-subagent-control'
+    - id: tool-subagent
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: subagent
+        modelSelection: true
+        modelDiscovery: true
+    - id: tool-subagent-fork
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: fork
+        toolName: subagent_fork
+    - id: agent-team
+      name: '@deepseek-ai/dsh-agent-team'
+      config:
+        defaultEnabled: true
+    - id: tool-agent-team
+      name: '@deepseek-ai/dsh-tool-agent-team'
+    - id: schedule
+      name: '@deepseek-ai/dsh-schedule'
+    - id: tool-schedule
+      name: '@deepseek-ai/dsh-tool-schedule'
+
+    # Desktop access is opt-in on B. The native provider asks the person at B for consent.
+    - id: computer-use
+      name: '@deepseek-ai/dsh-computer-use'
+      disabled: !!js process.env.DSH_COLLAB_CUA !== '1'
+    - id: cua-windows
+      name: '@deepseek-ai/dsh-cua-windows'
+      disabled: !!js process.platform !== 'win32' || process.env.DSH_COLLAB_CUA !== '1'
+      config:
+        helperPath: !!js process.env.DSH_COLLAB_CUA_HELPER
+        agentPreset: ptc
+        screenshotTarget:
+          longEdge: 2048
+          maxBytes: 2097152
+    - id: cua-macos
+      name: '@deepseek-ai/dsh-cua-macos'
+      disabled: !!js process.platform !== 'darwin' || process.env.DSH_COLLAB_CUA !== '1'
+      config:
+        agentPreset: ptc
+        screenshotTarget:
+          longEdge: 2048
+          maxBytes: 2097152
 
     - id: collab-mcp
       name: '@deepseek-ai/dsh-agent-collab-mcp'
       config:
         mode: lan-host
+        roomCwd: !!js process.env.DSH_COLLAB_ROOM_CWD || process.cwd()
         permissionMode: !!js process.env.DSH_COLLAB_PERMISSION_MODE ?? 'workspace-write'
         httpHost: !!js process.env.DSH_COLLAB_ROOM_BIND ?? '0.0.0.0'
         httpPort: !!js Number(process.env.DSH_COLLAB_ROOM_PORT ?? 39875)
-        roomCode: !!js process.env.DSH_COLLAB_ROOM_CODE
+        roomCode: !!js process.env.DSH_COLLAB_ROOM_CODE || undefined
