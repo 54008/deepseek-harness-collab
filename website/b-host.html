@@ -5,7 +5,10 @@
   <nav><strong>DSH 局域网协同</strong><a href="zh.html">首页</a><a href="a-client.html">A 端</a><a href="b-host.html">B 端</a><a href="tools.html">工具</a><a href="index.html">English</a></nav>
   <main>
     <h1>B 端开房</h1>
-    <ol><li>下载并完整解压 Windows x64 压缩包。</li><li>把项目放到 EXE 旁边的独立目录。</li><li>已有项目可编辑 <code>dsh-collab-host.config.json</code> 的 <code>DSH_COLLAB_ROOM_CWD</code>。</li><li>双击 <code>dsh-collab-host.exe</code>。</li><li>防火墙询问时，只在私有网络放行 TCP <code>39875</code>。</li></ol>
+    <ol><li>下载并完整解压 Windows x64 压缩包。</li><li>把项目放到 EXE 旁边的独立目录。</li><li>双击 <code>dsh-collab-host.exe</code>，在启动菜单中选择工作目录、权限和房间码，再选择“启动房间”。</li><li>防火墙询问时，只在私有网络放行 TCP <code>39875</code>。</li></ol>
+    <h2>控制菜单</h2>
+    <p>使用上下方向键选择项目，按 Enter 编辑或执行。工作目录会打开 Windows 文件夹选择器。权限模式用左右方向键或 Tab 切换。</p>
+    <p>房间启动后，工作目录会锁定。房间码和权限仍可修改。选择“保存设置并重启房主”后，A 端需要重新连接。</p>
     <h2>默认配置</h2>
     <pre><code>{
   "DSH_COLLAB_ROOM_CWD": "",

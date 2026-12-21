@@ -14,10 +14,11 @@
 ## 快速接入
 
 1. 在 B 端下载 `dsh-collab-host-windows-x64.zip` 并完整解压。
-2. 如果 B 端使用已有项目目录，修改 `dsh-collab-host.config.json`。
-3. 双击 `dsh-collab-host.exe`，记下窗口显示的 MCP URL 和房间码。
-4. 在 A 端配置 Streamable HTTP，将请求头设置为 `Authorization: Bearer <房间码>`。
-5. 让模型调用 `mcp__collab__pwsh` 执行 `Get-Location`，确认 B 端工作目录。
+2. 双击 `dsh-collab-host.exe`，在启动菜单中选择工作目录、权限和房间码，然后选择 `启动房间`。
+3. 在 A 端配置 Streamable HTTP，将请求头设置为 `Authorization: Bearer <房间码>`。
+4. 让模型调用 `mcp__collab__pwsh` 执行 `Get-Location`，确认 B 端工作目录。
+
+房间运行后仍可打开控制菜单。工作目录会锁定，房间码和权限可以修改。保存设置后房主会自动重启，A 端需要重新连接。
 
 完整步骤见[中文接入说明](docs/installation.zh.md)，英文版见[安装说明](docs/installation.md)。
 

@@ -82,11 +82,13 @@ Examples:
     let adapter: Promise<CollabMcpServer> | undefined
     let opening: Promise<void> | undefined
     let room: Promise<CollabLanRoom> | undefined
+    let roomConsole: RoomConsole | undefined
     const stopReady = ready.onReady(() => {
       if (config.mode === 'lan-host') {
         const roomCwd = realpathSync(resolve(config.roomCwd || '.'))
         if (!statSync(roomCwd).isDirectory()) throw new Error('DSH_COLLAB_ROOM_CWD must be a directory')
-        const roomConsole = new RoomConsole()
+        const currentConsole = new RoomConsole()
+        roomConsole = currentConsole
         room = startCollabLanRoom(ctx, {
           permissionMode: config.permissionMode,
           cwd: roomCwd,
@@ -95,10 +97,23 @@ Examples:
           roomCode: config.roomCode,
           signal: lifetime.signal,
           createAdapter: signal => createCollabMcpServer(ctx, {
-            permissionMode: config.permissionMode, signal, room: { cwd: roomCwd, console: roomConsole },
+            permissionMode: config.permissionMode, signal, room: { cwd: roomCwd, console: currentConsole },
           }),
         })
-        opening = room.then(() => undefined)
+        opening = room.then((created) => {
+          const configPath = process.env.DSH_COLLAB_CONFIG_FILE
+          if (configPath !== undefined) {
+            currentConsole.startControlMenu({
+              roomCode: created.roomCode,
+              configuredRoomCode: process.env.DSH_COLLAB_ROOM_CODE ?? '',
+              roomUrl: created.url,
+              cwd: roomCwd,
+              permissionMode: config.permissionMode,
+              port: created.port,
+              workspaceLocked: true,
+            }, configPath)
+          }
+        })
       } else {
         adapter = createCollabMcpServer(ctx, { permissionMode: config.permissionMode, signal: lifetime.signal })
         opening = adapter.then(created => created.server.connect(new StdioServerTransport()))
@@ -113,6 +128,7 @@ Examples:
       stopReady()
       lifetime.abort()
       await opening?.catch(() => undefined)
+      roomConsole?.stopControlMenu()
       await room?.then(created => created.close()).catch(() => undefined)
       const created = await adapter?.catch(() => undefined)
       await created?.dispose()

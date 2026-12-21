@@ -25,16 +25,17 @@
     </section>
     <section class="grid">
       <article class="card"><h2>A</h2><p>Configure one MCP server with B's URL and room code. The A process remains the model owner.</p></article>
-      <article class="card"><h2>B</h2><p>Start the host executable, choose a workspace, and approve temporary permission requests locally.</p></article>
+      <article class="card"><h2>B</h2><p>Start the host executable, choose the workspace, permission mode, and room code, then approve temporary requests locally.</p></article>
       <article class="card"><h2>Native tools</h2><p>PowerShell, files, search, jobs, terminals, Office, LSP, subagents, teams, and schedules use Harness registrations.</p></article>
     </section>
     <h2>Start in four steps</h2>
     <ol>
       <li>Extract the complete Windows archive on B.</li>
-      <li>Start <code>dsh-collab-host.exe</code> and copy the displayed URL and room code.</li>
+      <li>Start <code>dsh-collab-host.exe</code>, choose the settings in the menu, start the room, and copy the displayed URL and room code.</li>
       <li>Configure A with <code>Authorization: Bearer &lt;room-code&gt;</code>.</li>
       <li>Ask A to call <code>mcp__collab__pwsh</code> with <code>Get-Location</code>.</li>
     </ol>
+    <p>The workspace locks after startup. The room code and permission mode remain editable, and saving settings restarts the host.</p>
     <p><a href="a-client.html">A client guide</a> · <a href="b-host.html">B host guide</a> · <a href="tools.html">Tool list</a></p>
     <p class="muted">Use the room on a trusted private network. The current transport is plain HTTP.</p>
   </main>

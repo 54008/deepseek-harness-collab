@@ -6,9 +6,15 @@ DeepSeek Harness 双机协同 · Windows x64 房主
    已有项目可先修改 dsh-collab-host.config.json，把 DSH_COLLAB_ROOM_CWD 设为项目目录。
    例如 "DSH_COLLAB_ROOM_CWD": "D:/projects/demo"。请用正斜杠，路径需要存在。
    程序和配置要放在项目外。升级时请将新版解压到新目录，避免覆盖旧项目和配置。
-3. 双击 dsh-collab-host.exe，记下窗口中的 MCP URL、房间码、工作目录和权限。
+3. 双击 dsh-collab-host.exe，先在控制菜单中选择设置，再选择“启动房间”。
+   用上下方向键选择项目，Enter 编辑或执行。房间码可以手动输入，留空会每次启动随机生成六位数。
+   工作目录会打开 Windows 文件夹选择器。权限模式可在 read-only、workspace-write 和 danger-full-access 之间切换，
+   使用左右方向键或 Tab 操作。启动后记下窗口中的 MCP URL、房间码、工作目录和权限。
    防火墙如有提示，只在受信任的专用网络放行 TCP 39875。关闭房主窗口即可停止。
 4. 保留同目录的搜索程序 dsh-collab-host-rg.exe、office、cua 和两个 YAML 文件。
+
+房间运行后控制菜单会继续显示。工作目录会锁定，不能在运行中更改，因为会话与工作区绑定。
+房间码和权限模式可以修改。修改后选择“保存设置并重启房主”，程序会自动重启并使用新设置，A 端需要重新连接。
 
 二、A 端接入
 在装好依赖的本仓库根目录打开 PowerShell，按 B 窗口替换下面两个值后运行。

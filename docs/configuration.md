@@ -13,4 +13,6 @@ The Windows archive includes `dsh-collab-host.config.json`.
 
 Use `read-only` for a room that must not write project files. Use `danger-full-access` only after the person at B has reviewed the risk.
 
+The Windows host menu can change these settings before startup. After startup, the workspace is locked because sessions use that workspace. The room code and permission mode can still be edited. Saving the settings restarts the host.
+
 The archive keeps search and Office runtimes beside the executable. Keep those files together when moving or upgrading the host.

@@ -1,10 +1,12 @@
 /** A LAN call owns an Agent turn, including the native authorization and audit events. */
 import { createInterface } from 'node:readline/promises'
+import { spawn } from 'node:child_process'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-user-approval'
 import type { AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
 import type { CallToolResult } from '@modelcontextprotocol/server'
+import { HostControlMenu, saveHostMenuConfig, type HostMenuState } from './control-menu.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -16,6 +18,7 @@ declare module '@deepseek-ai/dsh-llm' {
 /** Only the person at B can approve a wider sandbox or grant desktop access. */
 export class RoomConsole {
   private busy = false
+  private menu: HostControlMenu | undefined
 
   /**
    * Ask the room owner while no other prompt owns the terminal.
@@ -27,13 +30,57 @@ export class RoomConsole {
     if (!process.stdin.isTTY || this.busy) return undefined
     signal.throwIfAborted()
     this.busy = true
+    this.menu?.pause()
     const terminal = createInterface({ input: process.stdin, output: process.stderr })
     try {
       return (await terminal.question(message, { signal })).trim()
     } finally {
       terminal.close()
       this.busy = false
+      this.menu?.resume()
     }
+  }
+
+  /** Start the post-startup B-side settings menu. The workspace remains locked. */
+  startControlMenu(state: HostMenuState, configPath: string): void {
+    if (!process.stdin.isTTY || !process.stderr.isTTY || this.menu !== undefined) return
+    this.menu = new HostControlMenu(state, {
+      running: true,
+      onApply: (next) => {
+        saveHostMenuConfig(configPath, next)
+        const packaged = 'pkg' in process || process.execPath.toLowerCase().endsWith('dsh-collab-host.exe')
+        if (!packaged) {
+          process.stderr.write('\n设置已保存。请重启房主使设置生效。\n')
+          return
+        }
+        // The bootstrap reads environment variables before it reads the JSON
+        // file. Pass the values selected in this menu to the child so an old
+        // value from the current process cannot mask the saved configuration.
+        const env = {
+          ...process.env,
+          DSH_COLLAB_ROOM_CODE: next.configuredRoomCode,
+          DSH_COLLAB_PERMISSION_MODE: next.permissionMode,
+          DSH_COLLAB_ROOM_CWD: next.cwd,
+        }
+        spawn(process.execPath, process.argv.slice(1), {
+          cwd: process.cwd(),
+          env,
+          stdio: 'inherit',
+          windowsHide: false,
+        })
+        process.exit(0)
+      },
+      onExit: () => { process.exit(0) },
+    })
+    void this.menu.run().catch((error) => {
+      process.stderr.write(`B 端控制菜单启动失败：${error instanceof Error ? error.message : String(error)}\n`)
+    })
+  }
+
+  /** Stop the settings menu with the room lifecycle. */
+  stopControlMenu(): void {
+    this.menu?.close()
+    this.menu = undefined
   }
 
   /**

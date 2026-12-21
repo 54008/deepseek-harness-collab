@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { existsSync, globSync, readFileSync } from 'node:fs'
-import { cp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { materializeStagedLinks } from './build-exe-for-python-sdk-staging.ts'
@@ -158,7 +158,12 @@ async function stageRuntime(): Promise<void> {
   const marker = 'import.meta.resolve("@deepseek-ai/libreoffice-kit")'
   if (!source.includes(marker)) throw new Error('lan-host-exe: Office engine resolver changed')
   const sidecar = 'process.getBuiltinModule("node:url").pathToFileURL(join(dirname(process.execPath), "office", "node_modules", "@deepseek-ai", "libreoffice-kit", "lib", "index.js")).href'
-  await writeFile(office, source.replace(marker, sidecar))
+  // `pnpm deploy` can hard-link workspace files into the stage. Rename a
+  // temporary copy into place so this host-only resolver does not mutate the
+  // workspace build output or the package-manager store.
+  const patchedOffice = `${office}.lan-host-runtime.js`
+  await writeFile(patchedOffice, source.replace(marker, sidecar))
+  await rename(patchedOffice, office)
   const patch = join(stage, 'node_modules', '@deepseek-ai', 'dsh-agent-collab-mcp', 'cordis.lan-host.patch.yml')
   // Some plugins publish their main entry during the Client build.
   for (const name of ['typert-registry', 'api-gateway', 'client-connection', 'client-file-upload']) {

@@ -21,11 +21,16 @@
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./cordis.lan-host.patch.yml": "./cordis.lan-host.patch.yml",
     "./cordis.lan-client.patch.yml": "./cordis.lan-client.patch.yml",
+    "./control-menu": {
+      "types": "./lib/types/control-menu.d.ts",
+      "default": "./lib/control-menu.js"
+    },
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
+    "lib/control-menu.js",
     "cordis.patch.yml",
     "cordis.lan-host.patch.yml",
     "cordis.lan-client.patch.yml",

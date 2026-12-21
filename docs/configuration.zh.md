@@ -13,4 +13,6 @@ Windows 压缩包包含 `dsh-collab-host.config.json`。
 
 需要禁止项目写入时使用 `read-only`。`danger-full-access` 只应在 B 端人员确认后启用。
 
+双击 Windows 房主后可以通过启动菜单修改这些设置。运行中工作目录会锁定，房间码和权限模式仍可修改。选择保存后房主自动重启，修改后的房间码会立即成为 A 端连接凭据。
+
 移动或升级房主时，请保留 EXE 旁的搜索程序和 Office 运行环境。

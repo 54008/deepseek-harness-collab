@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
+import { randomInt } from 'node:crypto'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { HostControlMenu, hostRoomUrl, saveHostMenuConfig } from '@deepseek-ai/dsh-agent-collab-mcp/control-menu'
 
 const packaged = 'pkg' in process || process.execPath.toLowerCase().endsWith('dsh-collab-host.exe')
 if (packaged && !('pkg' in process)) process.pkg = {}
@@ -27,19 +29,48 @@ if (selection !== undefined) {
   const config = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/u, '')) : {}
   const value = (name, fallback) => process.env[name] ?? config[name] ?? fallback
   const configured = String(value('DSH_COLLAB_ROOM_CWD', '')).trim()
-  const workspace = resolve(directory, configured || 'workspace')
+  let workspace = resolve(directory, configured || 'workspace')
   if (!configured) mkdirSync(workspace, { recursive: true })
-  const cwd = realpathSync(workspace)
-  const within = relative(cwd, realpathSync(directory))
-  if (!isAbsolute(within) && within !== '..' && !within.startsWith('..' + sep)) {
-    throw new Error('请把项目目录与程序分开。DSH_COLLAB_ROOM_CWD 不能包含 EXE。')
+  let cwd = realpathSync(workspace)
+  const validateWorkspace = (selected) => {
+    const within = relative(selected, realpathSync(directory))
+    if (!isAbsolute(within) && within !== '..' && !within.startsWith('..' + sep)) {
+      throw new Error('请把项目目录与程序分开。DSH_COLLAB_ROOM_CWD 不能包含 EXE。')
+    }
+  }
+  validateWorkspace(cwd)
+  const configuredRoomCode = String(value('DSH_COLLAB_ROOM_CODE', '')).trim()
+  const permissionValue = String(value('DSH_COLLAB_PERMISSION_MODE', 'workspace-write'))
+  const permissionMode = permissionValue === 'read-only' || permissionValue === 'danger-full-access'
+    ? permissionValue : 'workspace-write'
+  const port = Number(value('DSH_COLLAB_ROOM_PORT', 39875))
+  const initialState = {
+    roomCode: configuredRoomCode || String(randomInt(100000, 1000000)),
+    configuredRoomCode,
+    roomUrl: hostRoomUrl(port, String(value('DSH_COLLAB_ROOM_BIND', '0.0.0.0'))),
+    cwd,
+    permissionMode,
+    port,
+    workspaceLocked: false,
+  }
+  if (process.stdin.isTTY && process.stderr.isTTY && process.env.DSH_COLLAB_SKIP_MENU !== '1') {
+    const selected = await new HostControlMenu(initialState, { running: false }).run()
+    if (selected === undefined) {
+      process.exit(0)
+    }
+    cwd = realpathSync(selected.cwd)
+    validateWorkspace(cwd)
+    saveHostMenuConfig(file, selected)
+    workspace = cwd
   }
   process.env.DSH_HOME ??= join(homedir(), '.dsh-collab')
+  process.env.DSH_COLLAB_CONFIG_FILE = file
+  process.env.DSH_COLLAB_HOST_CONTROL = '1'
   process.env.DSH_COLLAB_ROOM_CWD = cwd
   process.env.DSH_COLLAB_ROOM_BIND = String(value('DSH_COLLAB_ROOM_BIND', '0.0.0.0'))
   process.env.DSH_COLLAB_ROOM_PORT = String(value('DSH_COLLAB_ROOM_PORT', 39875))
-  process.env.DSH_COLLAB_PERMISSION_MODE = String(value('DSH_COLLAB_PERMISSION_MODE', 'workspace-write'))
-  process.env.DSH_COLLAB_ROOM_CODE = String(value('DSH_COLLAB_ROOM_CODE', ''))
+  process.env.DSH_COLLAB_PERMISSION_MODE = selectedPermission(initialState, file, permissionMode)
+  process.env.DSH_COLLAB_ROOM_CODE = selectedRoomCode(initialState, file)
   process.env.DSH_COLLAB_CUA = String(value('DSH_COLLAB_CUA', '0'))
   if (process.env.DSH_COLLAB_CUA === '1') {
     const helper = process.env.DSH_COLLAB_CUA_HELPER ?? join(directory, 'cua', 'dsh-cua-windows.exe')
@@ -54,4 +85,17 @@ if (selection !== undefined) {
   process.argv = [process.execPath, '--profile', 'collab-mcp', '--patch', patch]
   const { runCli } = await import('./lib/bin.js')
   await runCli()
+}
+
+function selectedPermission(initialState, file, fallback) {
+  if (!process.stdin.isTTY || process.env.DSH_COLLAB_SKIP_MENU === '1') return String(process.env.DSH_COLLAB_PERMISSION_MODE ?? fallback)
+  const config = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/u, ''))
+  return String(config.DSH_COLLAB_PERMISSION_MODE ?? initialState.permissionMode)
+}
+
+function selectedRoomCode(initialState, file) {
+  const configured = String(process.env.DSH_COLLAB_ROOM_CODE ?? '')
+  if (!process.stdin.isTTY || process.env.DSH_COLLAB_SKIP_MENU === '1') return configured || initialState.roomCode
+  const config = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/u, ''))
+  return String(config.DSH_COLLAB_ROOM_CODE ?? '') || initialState.roomCode
 }

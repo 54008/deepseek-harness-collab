@@ -14,10 +14,11 @@ The room keeps the existing Harness tool implementations. PowerShell, file opera
 ## Quick start
 
 1. Download `dsh-collab-host-windows-x64.zip` on B and extract the complete archive.
-2. Edit `dsh-collab-host.config.json` when B should use an existing project directory.
-3. Start `dsh-collab-host.exe` and copy the displayed MCP URL and room code.
-4. Configure A with the Streamable HTTP URL and `Authorization: Bearer <room-code>`.
-5. Ask the model to run `mcp__collab__pwsh` with `Get-Location` to verify the B workspace.
+2. Start `dsh-collab-host.exe`, choose the workspace, permission mode, and room code in the startup menu, then choose `Start room`.
+3. Configure A with the Streamable HTTP URL and `Authorization: Bearer <room-code>`.
+4. Ask the model to run `mcp__collab__pwsh` with `Get-Location` to verify the B workspace.
+
+The menu remains available after startup. The workspace is locked, while the room code and permission mode can be changed. Saving the settings restarts the host, so A must reconnect.
 
 The full setup is in [the installation guide](docs/installation.md). The Chinese guide is [中文接入说明](docs/installation.zh.md).
 

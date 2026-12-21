@@ -8,7 +8,18 @@
 4. Start `dsh-collab-host.exe`.
 5. Allow TCP port `39875` on the trusted private network when Windows Firewall asks.
 
-The window prints the MCP URL, room code, workspace, and permission mode.
+### Startup menu
+
+The host opens a console menu before it starts listening. Use `Up` and `Down` to select a row, then press `Enter` to edit or run it.
+
+- Enter a room code, or leave it blank to generate a new six-digit code on every start.
+- Press `Enter` on `Workspace` to open the Windows folder picker.
+- Use `Left`, `Right`, or `Tab` on `Permission mode` to cycle `read-only`, `workspace-write`, and `danger-full-access`.
+- Choose `Start room` to begin listening and show the MCP URL, room code, workspace, and permission mode.
+
+### Running menu
+
+The menu remains available after the room starts. The workspace is locked because sessions are tied to it. The room code and permission mode remain editable. Choose `Save settings and restart host` to persist the changes and restart the host. A must reconnect after a restart. Press `Esc` or `Q` to stop the host.
 
 ## Connect A
 

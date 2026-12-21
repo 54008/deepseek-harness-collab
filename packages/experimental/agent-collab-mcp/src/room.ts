@@ -23,6 +23,7 @@ export interface CollabLanRoomOptions {
 export interface CollabLanRoom {
   readonly roomCode: string
   readonly port: number
+  readonly url: string
   close(): Promise<void>
 }
 
@@ -203,5 +204,5 @@ export async function startCollabLanRoom(ctx: Context, options: CollabLanRoomOpt
     return stopping
   }
   if (options.signal.aborted) await close()
-  return { roomCode, port, close }
+  return { roomCode, port, url, close }
 }

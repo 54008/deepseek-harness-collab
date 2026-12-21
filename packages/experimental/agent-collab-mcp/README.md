@@ -29,8 +29,9 @@ A runs your AI and keeps its own local tools. B hosts the room and runs each `mc
 
 1. Download the Windows x64 ZIP from [Releases](https://github.com/54008/deepseek-harness-collab/releases) and extract the entire archive to a writable directory. Keep the EXE, both YAML files, the configuration, the search binary and the runtime directories together.
 2. For an existing project, edit `dsh-collab-host.config.json` and set `DSH_COLLAB_ROOM_CWD` to an existing folder such as `D:/projects/demo`. An empty value creates `workspace` beside the EXE. Relative paths start at the EXE directory. Keep the program outside the project.
-3. Double-click `dsh-collab-host.exe`. Check the working directory, MCP URL and room code in the window. Allow TCP 39875 on the trusted private network only. Keep the window open.
-4. When upgrading, extract to a new folder and point it at your existing project. Reconnect A using the new code. A client with a cached list should refresh tools or restart.
+3. Double-click `dsh-collab-host.exe`. In the startup menu, use the arrow keys to select a row, press `Enter` to edit or run it, use the folder picker for the workspace, and use `Left`, `Right`, or `Tab` to cycle permissions. Enter a room code if desired, then choose `Start room`. Check the working directory, MCP URL and room code in the window. Allow TCP 39875 on the trusted private network only. Keep the window open.
+4. The menu remains visible after startup. The workspace is locked because sessions are tied to it. The room code and permission mode can be changed. Choose `Save settings and restart host` to apply the changes, then reconnect A.
+5. When upgrading, extract to a new folder and point it at your existing project. Reconnect A using the new code. A client with a cached list should refresh tools or restart.
 
 To launch B from this checkout instead, use PowerShell at the repository root after installing workspace dependencies. With a source launch the default directory is the current directory.
 
