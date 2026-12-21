@@ -175,7 +175,7 @@ export class HostControlMenu {
 
   private async handleKeypress(input: string, key: Key): Promise<void> {
     if (this.handling || !this.active || this.paused) return
-    if (key.ctrl && key.name === 'c' || key.name === 'escape' || input.toLowerCase() === 'q') {
+    if (key.ctrl && key.name === 'c' || key.name === 'escape' || input?.toLowerCase() === 'q') {
       this.handling = true
       await this.options.onExit?.()
       this.complete(undefined)
