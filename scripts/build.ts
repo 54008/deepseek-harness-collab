@@ -49,7 +49,6 @@ import {
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 import { runAggregate } from './run-gates.ts'
 import type { Gate } from './run-gates.ts'
-import { stagePublishedDshDocs } from './stage-dsh-docs.ts'
 
 /**
  * Steps one build invocation runs: every artifact and check, only artifacts, only aggregate checks,
@@ -300,6 +299,7 @@ async function main(): Promise<number> {
   if (exitCode !== 0) return exitCode
   if (stageDshDocs) {
     const started = performance.now()
+    const { stagePublishedDshDocs } = await import('./stage-dsh-docs.ts')
     await stagePublishedDshDocs()
     console.log(`build: staged published docs into apps/cli/docs in ${((performance.now() - started) / 1000).toFixed(1)}s`)
   }
