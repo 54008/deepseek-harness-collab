@@ -3,17 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/agent-collab-mcp/README.md
 /:
-  en: 4dda942b5074e185
-  zh: 4abfa5ae062eac38
+  en: 3697139f9084d13a
+  zh: 8b7c715df0657046
 /deepseek-ai-dsh-agent-collab-mcp:
   en: a1d58d92a169aa90
   zh: ae9f24bd030bac25
 /deepseek-ai-dsh-agent-collab-mcp/summary:
-  en: a767d110a8a73576
-  zh: 6db57cbb2d8c468c
+  en: 6e15fc6cd6e53b33
+  zh: 8f71780a1bd1f3fe
 /deepseek-ai-dsh-agent-collab-mcp/use-this-package:
-  en: 631cd9c709597721
-  zh: 9574ad7c471ec6a6
+  en: 01af603f6b403e01
+  zh: 80368bf9aff25547
+/deepseek-ai-dsh-agent-collab-mcp/use-this-package/private-lan-room:
+  en: 4a546a65e7d3e8e1
+  zh: 7518f17a765193ef
 /deepseek-ai-dsh-agent-collab-mcp/remote-only-policy:
   en: e2907d3f9e50f211
   zh: 1f1941145d74bec2

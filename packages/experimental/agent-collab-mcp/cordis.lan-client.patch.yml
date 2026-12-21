@@ -1,0 +1,15 @@
+# Private LAN room client overlay. Set DSH_COLLAB_ROOM_URL and
+# DSH_COLLAB_ROOM_CODE before starting the A profile.
+
+- insert:
+    - id: mcp-collab-lan
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: collab
+        transport: streamable-http
+        url: !!js process.env.DSH_COLLAB_ROOM_URL
+        headers:
+          Authorization: !!js '`Bearer ${process.env.DSH_COLLAB_ROOM_CODE}`'
+        startupTimeoutMs: 120000
+        toolCallTimeoutMs: 120000
+        failOnStartupError: true

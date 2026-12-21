@@ -1,0 +1,25 @@
+# Private LAN room host overlay. Run this on B with the room code in the environment.
+# The local provider is represented as an execution host named lan-room. The
+# collaboration Agent still sees only an execution-host target, so all exposed
+# calls continue through the native Harness execution-host path.
+
+- insert:
+    - id: exec-host-ssh-config
+      name: '@deepseek-ai/dsh-exec-host-ssh-config'
+      disabled: true
+
+    - id: lan-room-host
+      name: '@deepseek-ai/dsh-exec-host-local'
+      config:
+        handle: lan-room
+        displayName: LAN room
+        cwd: !!js process.env.DSH_COLLAB_ROOM_CWD ?? process.cwd()
+
+    - id: collab-mcp
+      name: '@deepseek-ai/dsh-agent-collab-mcp'
+      config:
+        mode: lan-host
+        permissionMode: !!js process.env.DSH_COLLAB_PERMISSION_MODE ?? 'workspace-write'
+        httpHost: !!js process.env.DSH_COLLAB_ROOM_BIND ?? '0.0.0.0'
+        httpPort: !!js Number(process.env.DSH_COLLAB_ROOM_PORT ?? 39875)
+        roomCode: !!js process.env.DSH_COLLAB_ROOM_CODE

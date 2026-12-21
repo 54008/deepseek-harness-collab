@@ -1,5 +1,5 @@
 ---
-description: "Expose DeepSeek Harness native tools on SSH execution hosts through MCP stdio."
+description: "Expose DeepSeek Harness native execution-host tools through MCP stdio or a private LAN room."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `collab-mcp` profile gives an external Agent access to other machines through SSH. The local machine is excluded deliberately. The A process that owns the external Agent already has its own local DeepSeek Harness tools, so this MCP server only supplies the remote side of a two machine workflow.
+The `collab-mcp` profile gives an external Agent access to another machine through SSH or a private LAN room. The local machine is excluded from the A process deliberately. The A process that owns the external Agent already has its own local DeepSeek Harness tools, so this MCP server supplies only the remote side of a two machine workflow.
 
 ## Use this package
 
@@ -19,6 +19,25 @@ dsh --profile collab-mcp
 ```
 
 The profile discovers SSH aliases from `~/.ssh/config`. Set `DSH_COLLAB_SSH_HOSTS` to a comma separated allowlist or `DSH_COLLAB_SSH_CONFIG` to another SSH config file. `DSH_COLLAB_PERMISSION_MODE` accepts the native `read-only`, `workspace-write`, or `danger-full-access` modes and defaults to `workspace-write`.
+
+### Private LAN room
+
+On the B machine, run the profile with the LAN host overlay. The overlay starts a stateful Streamable HTTP MCP room and prints a LAN URL and a room code.
+
+```powershell
+$env:DSH_COLLAB_ROOM_CODE = '123456'
+pnpm dsh --profile collab-mcp --patch packages/experimental/agent-collab-mcp/cordis.lan-host.patch.yml
+```
+
+On the A machine, set the URL and code printed by B, then add the client overlay to the profile that runs the model.
+
+```powershell
+$env:DSH_COLLAB_ROOM_URL = 'http://192.168.1.20:39875/mcp'
+$env:DSH_COLLAB_ROOM_CODE = '123456'
+pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+```
+
+The room endpoint requires `Authorization: Bearer <room-code>`. Each MCP session on B owns its own native DSH Agent and is disposed when the client disconnects. This room mode is intended for a trusted private LAN while the project is being tested.
 
 The MCP server projects every live DSH registration that declares an execution-host mode. That includes the native `list_host`, `change_host`, file, search, Bash, and job tools in this profile. New Harness tools with a host mode become visible without a second adapter allowlist. Tools with no host mode remain in the caller's A process.
 

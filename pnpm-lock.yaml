@@ -11556,6 +11556,9 @@ importers:
       '@deepseek-ai/dsh-exec-host':
         specifier: workspace:*
         version: link:../exec-host
+      '@deepseek-ai/dsh-exec-host-local':
+        specifier: workspace:*
+        version: link:../exec-host-local
       '@deepseek-ai/dsh-exec-host-policy':
         specifier: workspace:*
         version: link:../exec-host-policy
@@ -11640,6 +11643,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
+      '@modelcontextprotocol/node':
+        specifier: 2.0.0
+        version: 2.0.0(@modelcontextprotocol/server@2.2.0)(hono@4.13.7)
       '@modelcontextprotocol/server':
         specifier: 2.2.0
         version: 2.2.0

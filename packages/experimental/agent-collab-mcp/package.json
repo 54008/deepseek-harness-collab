@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-agent-collab-mcp",
-  "description": "SSH-only MCP projection of DeepSeek Harness native execution-host tools",
+  "description": "MCP projection of DeepSeek Harness native execution-host tools over SSH or a private LAN room",
   "version": "0.3.0-rc.4",
   "publishConfig": {
     "access": "public"
@@ -19,12 +19,16 @@
       "default": "./lib/index.js"
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./cordis.lan-host.patch.yml": "./cordis.lan-host.patch.yml",
+    "./cordis.lan-client.patch.yml": "./cordis.lan-client.patch.yml",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
     "cordis.patch.yml",
+    "cordis.lan-host.patch.yml",
+    "cordis.lan-client.patch.yml",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
@@ -43,6 +47,7 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-exec-host": "workspace:*",
+    "@deepseek-ai/dsh-exec-host-local": "workspace:*",
     "@deepseek-ai/dsh-exec-host-policy": "workspace:*"
   },
   "dependencies": {
@@ -84,6 +89,7 @@
     "@deepseek-ai/schemastery": "workspace:~",
     "commander": "^15.0.0",
     "@modelcontextprotocol/server": "2.2.0",
+    "@modelcontextprotocol/node": "2.0.0",
     "zod": "4.6.6"
   },
   "devDependencies": {

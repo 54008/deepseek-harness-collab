@@ -1,5 +1,5 @@
 ---
-description: "通过 MCP stdio 暴露 DeepSeek Harness 原生工具，控制 SSH 远程执行主机。"
+description: "通过 MCP stdio 或局域网房间暴露 DeepSeek Harness 原生执行主机工具。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 摘要
 
-`collab-mcp` profile 让外部 Agent 通过 SSH 使用其他机器。本机被有意排除。运行外部 Agent 的 A 进程已经由自己的 DeepSeek Harness 工具控制本机，这个 MCP 服务只提供双机协同中的远程一侧。
+`collab-mcp` profile 让外部 Agent 通过 SSH 或局域网房间使用另一台机器。本机被有意排除。运行外部 Agent 的 A 进程已经由自己的 DeepSeek Harness 工具控制本机，这个 MCP 服务只提供双机协同中的远程一侧。
 
 ## 使用本包
 
@@ -19,6 +19,25 @@ dsh --profile collab-mcp
 ```
 
 profile 从 `~/.ssh/config` 发现 SSH 别名。`DSH_COLLAB_SSH_HOSTS` 设置逗号分隔的允许列表，`DSH_COLLAB_SSH_CONFIG` 指定其他 SSH 配置文件。`DSH_COLLAB_PERMISSION_MODE` 支持 Harness 原生的 `read-only`、`workspace-write` 和 `danger-full-access`，默认值为 `workspace-write`。
+
+### 局域网创建房间和加入房间
+
+在 B 机启动房主 overlay。房主会监听局域网 MCP 地址并打印房间码。
+
+```powershell
+$env:DSH_COLLAB_ROOM_CODE = '123456'
+pnpm dsh --profile collab-mcp --patch packages/experimental/agent-collab-mcp/cordis.lan-host.patch.yml
+```
+
+在 A 机设置 B 打印的 URL 和房间码，然后把加入 overlay 加到运行模型的 profile。
+
+```powershell
+$env:DSH_COLLAB_ROOM_URL = 'http://192.168.1.20:39875/mcp'
+$env:DSH_COLLAB_ROOM_CODE = '123456'
+pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+```
+
+房间通过 `Authorization: Bearer <房间码>` 校验请求。每个 MCP 会话在 B 机拥有独立的原生 DSH Agent，断开后会释放。这个模式面向受信任的私有局域网测试。
 
 MCP 服务会动态投影所有声明了 execution host 模式的 DSH 原生注册项。本 profile 中包括原生的 `list_host`、`change_host`、文件、搜索、Bash 和 job 工具。Harness 新增带主机模式的工具后会自动出现，不需要再维护一份适配器白名单。没有主机模式的工具继续留在调用方的 A 进程中。
 
