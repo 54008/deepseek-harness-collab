@@ -14,6 +14,8 @@
         handle: lan-room
         displayName: LAN room
         cwd: !!js process.env.DSH_COLLAB_ROOM_CWD ?? process.cwd()
+        node: !!js process.env.DSH_COLLAB_HOST_EXECUTABLE ?? process.execPath
+        daemon: !!js process.env.DSH_COLLAB_HOST_DAEMON
 
     - id: collab-mcp
       name: '@deepseek-ai/dsh-agent-collab-mcp'

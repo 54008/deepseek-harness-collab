@@ -27,6 +27,7 @@
     "build:lib": "pnpm run build:lib:host && pnpm run build:lib:client",
     "build:lib:host": "tsx scripts/compile-referenced-projects.ts host-libraries && tsc-compat -p tsconfig.host.json && pnpm --filter @deepseek-ai/dsh-desktop run bundle",
     "build:lib:client": "tsc-compat -b tsconfig.client.json && tsdown --config-loader native --env.DSH_BUILD_FACE client",
+    "build:lan-host-exe": "tsx scripts/build-lan-host-exe.ts",
     "build:web": "pnpm --filter @deepseek-ai/dsh-web-frontend run build",
     "build:desktop": "pnpm --filter @deepseek-ai/dsh-desktop run build",
     "dev:desktop": "pnpm --filter @deepseek-ai/dsh-desktop run dev",
