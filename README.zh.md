@@ -1,98 +1,43 @@
-# DeepSeek Harness
+# DeepSeek Harness 局域网协同
 
-[English](README.md) | 中文
+这个仓库提供两台电脑之间的私有 MCP 连接。
 
-本分支增加了双机协同功能。请查看 [Windows 房主和 MCP 接入说明](packages/experimental/agent-collab-mcp/README.zh.md)，或[下载 Windows x64 发行包](https://github.com/54008/deepseek-harness-collab/releases)。
+- **A 端**运行模型，保留 A 端自己的本机工具。
+- **B 端**运行 Windows 局域网房间，通过 Streamable HTTP 提供 DeepSeek Harness 原生工具。
 
-DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
+房间直接调用 Harness 原生工具实现。PowerShell、文件操作、搜索、后台任务、持久终端、Office、LSP、子代理、团队、定时任务和可选桌面控制都由原生服务处理。
 
-它构建于**一切皆插件**的架构之上，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512)。
+## 下载
 
-文档：[https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+[Windows x64 预览版](https://github.com/54008/deepseek-harness-collab/releases/latest)
 
-## 开发者预览
+## 快速接入
 
-DeepSeek Harness 处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
+1. 在 B 端下载 `dsh-collab-host-windows-x64.zip` 并完整解压。
+2. 如果 B 端使用已有项目目录，修改 `dsh-collab-host.config.json`。
+3. 双击 `dsh-collab-host.exe`，记下窗口显示的 MCP URL 和房间码。
+4. 在 A 端配置 Streamable HTTP，将请求头设置为 `Authorization: Bearer <房间码>`。
+5. 让模型调用 `mcp__collab__pwsh` 执行 `Get-Location`，确认 B 端工作目录。
 
-运行本项目前，请阅读[安全说明](SAFETY.zh.md)。
+完整步骤见[中文接入说明](docs/installation.zh.md)，英文版见[安装说明](docs/installation.md)。
 
-<a id="run"></a>
+## 文档
 
-## 运行
+- [架构](docs/architecture.zh.md)
+- [原生工具列表](docs/tools.zh.md)
+- [配置](docs/configuration.zh.md)
+- [故障排查](docs/troubleshooting.zh.md)
+- [安全边界](docs/security.zh.md)
+- [GitHub Pages 文档站](https://54008.github.io/deepseek-harness-collab/)
 
-### 通过 `npm` 运行
+## 构建和验证
 
-安装 `Node.js`，然后运行：
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-该命令默认会在 `http://127.0.0.1:3080` 启动 Web UI，本机启动时还会用默认浏览器打开页面。通过 SSH 启动时只打印宿主机 URL，因为本地转发地址由 SSH 客户端或编辑器持有。传入 `--no-open` 可仅运行服务器而不打开浏览器。详见 [Web UI 指南](docs/user/guide/index.zh.md)。
-
-<a id="run-from-source"></a>
-
-### 从源码运行
-
-如需从仓库源码运行：
-
-```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+```powershell
 pnpm install
-pnpm run build
-pnpm dsh web
+pnpm run build:lan-host-exe -- --compress GZip
+node scripts/check-lan-mcp.mjs
 ```
 
-`pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
+B 端需要安装目标项目所需的 SDK 和编译器。普通命令、文件操作和 Office 转换不需要 B 端模型 API Key。
 
-## 社区与支持
-
-- 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。
-- 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
-- 欢迎加入 DeepSeek Harness 企微群！扫描下方二维码填写入群问卷，小助手会定期发送入群邀请。
-
-<table>
-  <thead>
-    <tr>
-      <th align="center">入群问卷</th>
-      <th align="center">微信公众号</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="https://trtgsjkv6r.feishu.cn/share/base/form/shrcnIt5twSVdLGD52KJBckGCgg"><img src="https://cdn.deepseek.com/harness/readme/community-wecom-survey.png" alt="DeepSeek Harness 入群问卷二维码" width="180" height="180"></a></td>
-      <td align="center"><img src="https://cdn.deepseek.com/harness/readme/community-wechat-official-account.png" alt="DeepSeek Harness 团队微信公众号二维码" width="180" height="180"></td>
-    </tr>
-  </tbody>
-</table>
-
-## 参与贡献
-
-参见 [CONTRIBUTING.md](CONTRIBUTING.zh.md)。
-
-## 开发
-
-请先阅读[开发指南](docs/development.zh.md)与[架构文档](docs/architecture.zh.md)。
-
-`pnpm run dev:web` 会在一个终端里完成构建、启动，并在源码修改时重建 client bundle；`make help` 列出 Web 与 Desktop 对应的 Make target。完整表格见开发指南的「应用命令」一节。
-
-面向 agent：请遵循 [AGENTS.md](AGENTS.md)。
-
-## 引用
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
-```
-
-## 许可证
-
-[MIT](LICENSE)
-
-第三方依赖及其许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+房间只应运行在受信任的私有局域网。当前传输使用明文 HTTP 和 Bearer 房间码。

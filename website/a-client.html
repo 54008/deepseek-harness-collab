@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A 端接入 · DSH LAN</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <nav><strong>DSH 局域网协同</strong><a href="zh.html">首页</a><a href="a-client.html">A 端</a><a href="b-host.html">B 端</a><a href="tools.html">工具</a><a href="index.html">English</a></nav>
+  <main>
+    <h1>A 端接入</h1>
+    <p>A 端继续运行你的 AI 进程。只把 B 端房间作为一个 Streamable HTTP MCP 服务添加进去。</p>
+    <h2>连接参数</h2>
+    <ul><li>URL 使用 B 端窗口显示的 <code>/mcp</code> 地址。</li><li>请求头名称是 <code>Authorization</code>。</li><li>请求头值是 <code>Bearer</code> 加一个空格，再加房间码。</li></ul>
+    <pre><code>$env:DSH_COLLAB_ROOM_URL = 'http://&lt;B局域网IP&gt;:39875/mcp'
+$env:DSH_COLLAB_ROOM_CODE = '&lt;房间码&gt;'
+pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml</code></pre>
+    <h2>验证连接</h2>
+    <p>让 AI 调用 <code>mcp__collab__pwsh</code> 执行 <code>Get-Location</code> 和 <code>$PSVersionTable.PSVersion</code>，再创建一个测试文件并用 <code>mcp__collab__grep</code> 搜索。</p>
+    <p>B 端重启后房间码会变化。请刷新 MCP 工具列表或重启 A 端 AI。</p>
+  </main>
+</body>
+</html>

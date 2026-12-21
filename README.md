@@ -1,79 +1,43 @@
-# DeepSeek Harness
+# DeepSeek Harness LAN Collaboration
 
-English | [中文](README.zh.md)
+This repository provides a private MCP connection between two computers.
 
-This fork adds two-computer collaboration. See the [Windows host and MCP setup](packages/experimental/agent-collab-mcp/README.md) and [download the Windows x64 package](https://github.com/54008/deepseek-harness-collab/releases).
+- **A** runs the model and keeps its local tools.
+- **B** runs a Windows LAN room and exposes the native DeepSeek Harness tools through Streamable HTTP.
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+The room keeps the existing Harness tool implementations. PowerShell, file operations, search, background jobs, persistent terminals, Office tools, LSP, subagents, teams, schedules, and optional Computer Use remain native services.
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+## Download
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+[Windows x64 preview release](https://github.com/54008/deepseek-harness-collab/releases/latest)
 
-## Developer preview
+## Quick start
 
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+1. Download `dsh-collab-host-windows-x64.zip` on B and extract the complete archive.
+2. Edit `dsh-collab-host.config.json` when B should use an existing project directory.
+3. Start `dsh-collab-host.exe` and copy the displayed MCP URL and room code.
+4. Configure A with the Streamable HTTP URL and `Authorization: Bearer <room-code>`.
+5. Ask the model to run `mcp__collab__pwsh` with `Get-Location` to verify the B workspace.
 
-Review the [safety notice](SAFETY.md) before running the project.
+The full setup is in [the installation guide](docs/installation.md). The Chinese guide is [中文接入说明](docs/installation.zh.md).
 
-## Run
+## Documentation
 
-### Run from `npm`
+- [Architecture](docs/architecture.md)
+- [Native tool list](docs/tools.md)
+- [Configuration](docs/configuration.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Security](docs/security.md)
+- [中文文档](README.zh.md)
 
-Install `Node.js`, then run:
+## Build and verify
 
-```sh
-npx @deepseek-ai/dsh web
-```
-
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
-
-### Run from source
-
-To run from a repository checkout:
-
-```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+```powershell
 pnpm install
-pnpm run build
-pnpm dsh web
+pnpm run build:lan-host-exe -- --compress GZip
+node scripts/check-lan-mcp.mjs
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
+The Windows host needs the SDKs and compilers required by the project it builds. Ordinary commands, file operations, and Office conversion do not require a B-side model API key.
 
-## Community and support
-
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Development
-
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
-
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
-
-For agents, follow [AGENTS.md](AGENTS.md).
-
-## Citation
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
-```
-
-## License
-
-[MIT](LICENSE)
-
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Use the room only on a trusted private network. The current transport uses plain HTTP and a Bearer room code.

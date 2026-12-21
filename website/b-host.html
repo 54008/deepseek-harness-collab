@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>B 端开房 · DSH LAN</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <nav><strong>DSH 局域网协同</strong><a href="zh.html">首页</a><a href="a-client.html">A 端</a><a href="b-host.html">B 端</a><a href="tools.html">工具</a><a href="index.html">English</a></nav>
+  <main>
+    <h1>B 端开房</h1>
+    <ol><li>下载并完整解压 Windows x64 压缩包。</li><li>把项目放到 EXE 旁边的独立目录。</li><li>已有项目可编辑 <code>dsh-collab-host.config.json</code> 的 <code>DSH_COLLAB_ROOM_CWD</code>。</li><li>双击 <code>dsh-collab-host.exe</code>。</li><li>防火墙询问时，只在私有网络放行 TCP <code>39875</code>。</li></ol>
+    <h2>默认配置</h2>
+    <pre><code>{
+  "DSH_COLLAB_ROOM_CWD": "",
+  "DSH_COLLAB_ROOM_PORT": 39875,
+  "DSH_COLLAB_PERMISSION_MODE": "workspace-write",
+  "DSH_COLLAB_CUA": "0"
+}</code></pre>
+    <p>留空工作目录时，房主会在程序旁创建 <code>workspace</code>。留空房间码时，每次启动生成新的六位数房间码。</p>
+    <h2>可选能力</h2>
+    <p>Office 随压缩包提供。LSP、联网搜索和桌面控制需要 B 端额外程序、环境变量或本地授权。</p>
+  </main>
+</body>
+</html>

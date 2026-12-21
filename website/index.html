@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private LAN collaboration for native DeepSeek Harness tools.">
+  <title>DeepSeek Harness LAN Collaboration</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <strong>DSH LAN Collaboration</strong>
+    <a href="index.html">Home</a>
+    <a href="a-client.html">A client</a>
+    <a href="b-host.html">B host</a>
+    <a href="tools.html">Tools</a>
+    <a href="zh.html">中文</a>
+  </nav>
+  <main>
+    <section class="hero">
+      <p class="muted">Private MCP connection for two computers</p>
+      <h1>Use native Harness tools on another machine.</h1>
+      <p>A runs the model and keeps its local tools. B runs a Windows LAN room and exposes the native DeepSeek Harness tools through Streamable HTTP.</p>
+      <a class="button" href="https://github.com/54008/deepseek-harness-collab/releases/latest">Download Windows x64</a>
+    </section>
+    <section class="grid">
+      <article class="card"><h2>A</h2><p>Configure one MCP server with B's URL and room code. The A process remains the model owner.</p></article>
+      <article class="card"><h2>B</h2><p>Start the host executable, choose a workspace, and approve temporary permission requests locally.</p></article>
+      <article class="card"><h2>Native tools</h2><p>PowerShell, files, search, jobs, terminals, Office, LSP, subagents, teams, and schedules use Harness registrations.</p></article>
+    </section>
+    <h2>Start in four steps</h2>
+    <ol>
+      <li>Extract the complete Windows archive on B.</li>
+      <li>Start <code>dsh-collab-host.exe</code> and copy the displayed URL and room code.</li>
+      <li>Configure A with <code>Authorization: Bearer &lt;room-code&gt;</code>.</li>
+      <li>Ask A to call <code>mcp__collab__pwsh</code> with <code>Get-Location</code>.</li>
+    </ol>
+    <p><a href="a-client.html">A client guide</a> · <a href="b-host.html">B host guide</a> · <a href="tools.html">Tool list</a></p>
+    <p class="muted">Use the room on a trusted private network. The current transport is plain HTTP.</p>
+  </main>
+</body>
+</html>

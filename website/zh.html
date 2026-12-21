@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DeepSeek Harness 双机局域网协同工具。">
+  <title>DeepSeek Harness 局域网协同</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <strong>DSH 局域网协同</strong>
+    <a href="zh.html">首页</a>
+    <a href="a-client.html">A 端</a>
+    <a href="b-host.html">B 端</a>
+    <a href="tools.html">工具</a>
+    <a href="index.html">English</a>
+  </nav>
+  <main>
+    <section class="hero">
+      <p class="muted">两台电脑之间的私有 MCP 连接</p>
+      <h1>在另一台电脑上使用 Harness 原生工具。</h1>
+      <p>A 端运行模型并保留本机工具。B 端运行 Windows 局域网房间，通过 Streamable HTTP 暴露 DeepSeek Harness 原生工具。</p>
+      <a class="button" href="https://github.com/54008/deepseek-harness-collab/releases/latest">下载 Windows x64</a>
+    </section>
+    <section class="grid">
+      <article class="card"><h2>A 端</h2><p>使用 B 端 URL 和房间码配置一个 MCP。模型进程继续由 A 端管理。</p></article>
+      <article class="card"><h2>B 端</h2><p>启动房主程序，选择工作目录，在本地确认临时提权请求。</p></article>
+      <article class="card"><h2>原生工具</h2><p>PowerShell、文件、搜索、任务、终端、Office、LSP、子代理、团队和定时任务继续使用 Harness 注册表。</p></article>
+    </section>
+    <h2>四步开始</h2>
+    <ol>
+      <li>在 B 端完整解压 Windows 压缩包。</li>
+      <li>启动 <code>dsh-collab-host.exe</code>，复制窗口显示的 URL 和房间码。</li>
+      <li>在 A 端设置 <code>Authorization: Bearer &lt;房间码&gt;</code>。</li>
+      <li>让 A 端调用 <code>mcp__collab__pwsh</code> 执行 <code>Get-Location</code>。</li>
+    </ol>
+    <p><a href="a-client.html">A 端说明</a> · <a href="b-host.html">B 端说明</a> · <a href="tools.html">工具列表</a></p>
+    <p class="muted">请仅在受信任的私有局域网使用。当前传输使用明文 HTTP。</p>
+  </main>
+</body>
+</html>
