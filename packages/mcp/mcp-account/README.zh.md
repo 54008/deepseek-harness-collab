@@ -1,5 +1,5 @@
----
-description: "在插件页显示每个 MCP 连接器插件的 OAuth 服务器账号：`ctx.mcpAccounts` 把账号注册到连接器账号注册表，并把 MCP 管理器的状态和授权映射为其区块；授权、退出登录和重启都在 Host 上执行。"
+﻿---
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-Linear、Notion 等 MCP 连接器插件通过 `ctx.mcpAccounts` 注册其 OAuth 服务器，在插件页显示账号。本服务把账号注册到[连接器账号注册表](../../client/ui-connector-account/README.zh.md)，并把 [MCP 管理器](../mcp-manager/README.zh.md)对该服务器的视图映射为区块：状态、进行中的授权，以及适用的按钮。连接、取消、退出登录和重试都通过 Host 上的管理器执行。每个连接器只提供点出其服务名称的文案。Web 与桌面端组合通过 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 加载本包。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 ## 目录
 
@@ -25,7 +25,7 @@ Linear、Notion 等 MCP 连接器插件通过 `ctx.mcpAccounts` 注册其 OAuth 
 <a id="use-this-package"></a>
 ## 使用此包
 
-连接器的 Host 行在 `ctx.inject` 内向 MCP 管理器注册服务器、向本服务注册账号，因此没有本服务的组合（如 headless profile）加载连接器时不带页面：
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 ```ts ignore-check
 import type {} from '@deepseek-ai/dsh-mcp-account'
@@ -37,8 +37,8 @@ export function apply(ctx: Context): void {
 }
 ```
 
-- `server` 是连接器向管理器注册的名称；账号在注册表中的键为 `mcp:<server>`。同一服务器或同一插件包的第二个账号会抛出异常。
-- `packageName` 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的界面中，例如[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)为使用 OAuth 的 MCP 服务器行显示的账号。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 - `copy` 是点出服务名称的 `McpAccountCopy`：区块标题、“连接”按钮文案、开启引导、各状态的说明、退出登录确认，以及连接成功和退出登录的提示。
 
 返回的销毁函数会把账号从所有页面撤下。
@@ -57,7 +57,7 @@ export function apply(ctx: Context): void {
 | 已关闭 | 不可用 | 重试，即重启服务器 |
 | 等待凭据、已停用或失败 | 不可用 | 只有重启能恢复失败时才提供“重试” |
 
-授权失败后，未连接或不可用的区块还会显示授权未完成。每个区块下方的一行说明授权需要在运行 DSH 的这台电脑上的浏览器中完成。连接成功和退出登录会在发起它们的浏览器中显示连接器的提示。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 -----
 
@@ -73,8 +73,8 @@ export function apply(ctx: Context): void {
 |---|---|
 | [`src/index.ts`](src/index.ts) | `ctx.mcpAccounts` 服务及其注册 |
 | [`src/account.ts`](src/account.ts) | 服务器账号来源、区块的 display 及其文案 |
-| [`src/locales.ts`](src/locales.ts) | 各连接器共用的 8 种语言文案 |
-| [`src/types.ts`](src/types.ts) | 注册和连接器文案类型 |
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 </details>
 
@@ -83,7 +83,7 @@ export function apply(ctx: Context): void {
 <a id="further-exploration"></a>
 ## 延伸阅读
 
-- [连接器账号界面](../../client/ui-connector-account/README.zh.md)——渲染账号的注册表和插件页。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 - [MCP 管理器](../mcp-manager/README.zh.md)——服务器状态、授权和退出登录。
 - [MCP 包分组](../README.zh.md)——相邻的 MCP 包。
 
@@ -92,7 +92,7 @@ export function apply(ctx: Context): void {
 <a id="model-experience"></a>
 ## 模型体验
 
-无，账号属于插件页 UI，不增加模型输入。各连接器和 MCP 客户端自行说明授权开放的工具。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 #### KV Cache 影响
 
@@ -103,7 +103,7 @@ export function apply(ctx: Context): void {
 <a id="known-limitations-and-deferred-work"></a>
 
 - 需要重新连接的账号显示为未连接，只有其状态和说明能把它与从未连接的账号区分开。
-- Host 行加载失败的连接器不显示账号区块；插件页仍会列出该插件包及其加载失败。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 <a id="dev-note"></a>
 ### 开发备注
@@ -111,6 +111,6 @@ export function apply(ctx: Context): void {
 <details>
 <summary>维护者工作上下文——点击展开</summary>
 
-测试用假的管理器驱动来源和 display，并在真实的连接器账号注册表上注册账号，检查键、路由的操作，以及服务卸载时的撤下。
+- packageName 是其插件包页面承载区块和标签的 npm 包。不带它时，账号只出现在按账号键渲染它的 Host 设置界面中，例如使用 OAuth 的 MCP 服务器行。
 
 </details>

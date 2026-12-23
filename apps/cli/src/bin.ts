@@ -14,8 +14,6 @@ import type { RunProfileOptions } from './profile-boot.ts'
 
 /** Installation-owned dependencies supplied by a packaged CLI launcher. */
 export type RunCliOptions = Pick<RunProfileOptions, 'packageManager'> & {
-  /** Permit plugin commands for Desktop's existing profile; reserved for its installed carrier. */
-  manageDesktopProfile?: boolean
 }
 
 /**
@@ -25,8 +23,7 @@ export type RunCliOptions = Pick<RunProfileOptions, 'packageManager'> & {
  */
 export async function runCli(options: RunCliOptions = {}): Promise<void> {
   const version = getDshRuntimeVersion()
-  const { manageDesktopProfile, ...profileOptions } = options
-  const invocation = parseDshArgs(process.argv.slice(2), version, manageDesktopProfile)
+  const invocation = parseDshArgs(process.argv.slice(2), version)
 
   switch (invocation.mode) {
     case 'exit':
@@ -41,7 +38,7 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
           fromDefaultProfile: invocation.fromDefaultProfile,
           patchFiles: invocation.patches,
           args: invocation.args,
-          ...profileOptions,
+          packageManager: options.packageManager,
         })
       } catch (error) {
         if (!(error instanceof StartupError)) throw error

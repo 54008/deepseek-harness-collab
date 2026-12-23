@@ -41,20 +41,8 @@ const CONFIGURATION_ONLY_DEV_DEPENDENCIES = {
   '@deepseek-ai/dsh-client-ui-tool': ['@deepseek-ai/dsh-api-remotes'],
 } as const satisfies Readonly<Record<string, readonly string[]>>
 
-/**
- * Host imports each package's build inlines into its published library. Neither npm consumers nor the
- * Python runtime deploy resolve them from node_modules, so they stay in devDependencies; an entry
- * presumes the package's tsdown configuration keeps inlining it.
- */
-const BUNDLED_HOST_IMPORTS = {
-  '@deepseek-ai/dsh-experimental-liveshare': [
-    'mdast-util-from-markdown',
-    'mdast-util-gfm',
-    'mdast-util-math',
-    'micromark-extension-gfm',
-    'micromark-extension-math',
-  ],
-} as const satisfies Readonly<Record<string, readonly string[]>>
+/** Host imports that are intentionally bundled into published libraries. */
+const BUNDLED_HOST_IMPORTS = {} as const satisfies Readonly<Record<string, readonly string[]>>
 
 /** Workspace packages whose complete runtime surface is safe across duplicate installations. */
 const DUPLICATE_SAFE_PACKAGES: readonly string[] = [
@@ -82,17 +70,9 @@ const SAFE_HOST_DEPENDENCY_EXPORTS = {
   '@deepseek-ai/dsh-fs-exec-host': ['ExecHostFiles'],
   // Builds a dispatcher from the resolved proxy policy; the caller owns and closes it.
   '@deepseek-ai/dsh-http-proxy': ['createRouteDispatcher'],
-  // Stateless host metadata reads over node:os and fixed system commands; each call owns its child processes.
-  '@deepseek-ai/dsh-host-environment': ['collectEnvironment'],
   // Only read the caller's Context or make structural calls on the caller's launch snapshot; the fallback creates a
   // plain object on the spot, and neither function checks class identity or keeps module state.
   '@deepseek-ai/dsh-launch-environment': ['launchEnvironmentOf', 'launchedThroughSsh'],
-  // The Liveshare wire codec and identity helpers are stateless functions over caller-owned values.
-  '@deepseek-ai/dsh-experimental-liveshare-protocol': [
-    'LIVESHARE_CAPABILITIES', 'LIVESHARE_PROTOCOL_VERSION', 'parseRelayFrame', 'parseShareAccessState',
-    'parseTunnelWorkerCommand', 'parseTunnelWorkerEvent', 'rawText', 'sendFrame', 'unsupportedFrameRefusal',
-    'viewerRequestFields', 'identityFromKey', 'identityKeyOf',
-  ],
   // The shipped profile templates are plain data; a consumer reads their bundle names only.
   '@deepseek-ai/dsh-official-bundles': ['PROFILE_TEMPLATES'],
   // Messages and assembled blocks are plain data. Each caller owns its assembler.
@@ -135,9 +115,6 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   '@deepseek-ai/dsh-device-hub/identity': ['newDeviceId', 'readBrowserDeviceDetails', 'BROWSER_DEVICE_HINTS'],
   // `instanceof` checks need the translator's own class instance.
   '@deepseek-ai/dsh-experimental-translator': ['TranslationError'],
-  // Stateless; a safe classification would turn the forge panel's forge and worktree peers into dependencies.
-  '@deepseek-ai/dsh-experimental-forge': ['changeRequestKey'],
-  '@deepseek-ai/dsh-experimental-worktree': ['generatedWorktreeName', 'CREATED_RECORD', 'createdWorktreeSchema'],
   // Stateless; the injected WebServer remains a peer. The adaptive directory picker's boot resolution hands only a
   // scalar address text to isLoopbackHost, a pure predicate; it shares no WebServer instance through it.
   '@deepseek-ai/dsh-host-webserver': ['isLoopbackHost', 'normalizeBindAddress'],

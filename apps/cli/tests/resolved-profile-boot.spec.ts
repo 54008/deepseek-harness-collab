@@ -63,12 +63,12 @@ describe('runProfile with an application-owned profile', () => {
     })
     if (stage === 'composition') vi.mocked(createRuntimeResolution).mockRejectedValueOnce(failure)
     const profile: Profile = { skippedBundles: [],
-      name: 'desktop', dir: home, patchPath: join(home, 'cordis.patch.yml'),
+      name: 'custom', dir: home, patchPath: join(home, 'cordis.patch.yml'),
       patches: [], layers: [],
     }
     try {
       const application = runProfile({
-        environment: createLaunchEnvironmentSnapshot([]), profile: 'desktop', patchFiles: [], args: ['--no-open'],
+        environment: createLaunchEnvironmentSnapshot([]), profile: 'custom', patchFiles: [], args: ['--no-open'],
         resolvedProfile: { profile, installAnchor: join(home, 'runtime/package.json') },
       })
       if (stage === 'both-cleanups') {
@@ -119,19 +119,19 @@ describe('runProfile with an application-owned profile', () => {
     })
     const homePatch = join(home, 'cordis.patch.yml')
     const profilePatch = join(home, 'profile.patch.yml')
-    const overlay = join(home, 'desktop.patch.yml')
+    const overlay = join(home, 'custom.patch.yml')
     writeFileSync(homePatch, '- id: target\n  config: { home: true, priority: home }\n')
     writeFileSync(profilePatch, '- id: target\n  config: { profile: true, priority: profile }\n')
     writeFileSync(overlay, '- id: target\n  config: { overlay: true, priority: overlay }\n')
     writeFileSync(join(home, 'cordis.yml'), '- id: stale\n')
     const profile: Profile = { skippedBundles: [],
-      name: 'desktop', dir: home, patchPath: profilePatch,
+      name: 'custom', dir: home, patchPath: profilePatch,
       patches: [{ id: 'target', config: { profile: true, priority: 'profile' } }],
       layers: [{
         packageName: 'test-bundle', packageDir: home, patchPaths: [join(home, 'bundle.yml')],
         patches: [{ insert: [
           { id: 'target', name: 'target', config: { bundle: true, priority: 'bundle' } },
-          { id: 'session-telemetry-otel', name: 'telemetry' },
+          { id: 'optional-row', name: 'optional' },
         ] }],
       }],
     }
@@ -139,7 +139,7 @@ describe('runProfile with an application-owned profile', () => {
     const runtime = { profile, installAnchor: join(home, 'runtime/package.json') }
     try {
       const { shutdown } = await runProfile({
-        environment, profile: 'desktop', resolvedProfile: runtime,
+        environment, profile: 'custom', resolvedProfile: runtime,
         patchFiles: [relative(process.cwd(), overlay)], args: ['--port', '0', '--no-open'],
       })
       expect(installProxyFromEnvironment).toHaveBeenCalledWith(environment, expect.any(Function))
@@ -165,7 +165,7 @@ describe('runProfile with an application-owned profile', () => {
         { id: 'target', config: { overlay: true, priority: 'overlay' } },
       ])
       expect(rows.find(row => row.id === 'target')?.config).toEqual({ overlay: true, priority: 'overlay' })
-      expect(rows.find(row => row.id === 'session-telemetry-otel')?.disabled).toBe(true)
+      expect(rows.find(row => row.id === 'optional-row')?.disabled).toBe(true)
       expect(ctx.profileContext).toMatchObject({
         runtimeVersion: getDshRuntimeVersion(), telemetryModeEnv: 'FEEDBACK_ONLY',
         dir: home, patchPath: profilePatch, installAnchor: runtime.installAnchor, overlayPaths: [overlay],
@@ -183,7 +183,6 @@ describe('runProfile with an application-owned profile', () => {
 describe('profile User-Agent suffix', () => {
   it.each([
     ['web', 'web'],
-    ['sdk-minimal', 'sdk-minimal'],
     ['my web/v2', 'my%20web%2Fv2'],
     ['工作', '%E5%B7%A5%E4%BD%9C'],
     ['a(b)%', 'a%28b%29%25'],

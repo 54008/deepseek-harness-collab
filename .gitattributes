@@ -24,7 +24,6 @@ docs/config-catalog.zh.md linguist-generated=true
 packages/extensions/cordis-host-runner/src/api-catalog.ts linguist-generated=true
 packages/extensions/cordis-client-runner/src/client/api-catalog.ts linguist-generated=true
 packages/extensions/cordis-client-runner/src/client/slot-catalog.ts linguist-generated=true
-packages/bundle/sdk-preset/presets/*.patch.yml linguist-generated=true
 packages/computer-use/cua-macos/native/protocol.schema.json linguist-generated=true
 packages/computer-use/cua-windows/native/protocol.schema.json linguist-generated=true
 packages.lock.json linguist-generated=true

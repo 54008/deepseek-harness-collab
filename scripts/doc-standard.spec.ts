@@ -56,7 +56,6 @@ const KIND_TEMPLATES: Readonly<Record<string, string>> = {
  */
 const PACKAGE_LIBRARIES: Readonly<Record<string, string>> = {
   'packages/util/file-drag': 'File naming and native transfer declarations without a plugin entry.',
-  'packages/experimental/browser-use-runtime': 'Provider-owned browser resource management and MCP integration helpers; no plugin entry.',
   'packages/boot/app-boot': 'Boot library the app bins import; plain helper exports.',
   'packages/boot/cmdline': 'Command-line library the app bins import; plain module exports.',
   'packages/util/official-bundles': 'Bundle-list data library the launcher and plugin manager import; plain constant exports.',
@@ -65,11 +64,6 @@ const PACKAGE_LIBRARIES: Readonly<Record<string, string>> = {
   'packages/core/scope': 'Scoped-context primitives; exports functions and types without a plugin entry.',
   'packages/core/session': 'Session types, type guards, validators, and pure log functions; dsh-session-store provides ctx.sessions.',
   'packages/core/session-data': 'Session data interfaces, the array-backed implementation, and the abstract ctx.sessionData service; dsh-session-store and the provider plugins register everything.',
-  'packages/experimental/webworker-packer': 'Build-time VFS image packer and command library.',
-  'packages/experimental/webworker-runtime': 'Browser worker runtime library with explicit host entry points.',
-  'packages/experimental/hook-protocol': 'Shared wire-protocol library between the hook bridges.',
-  'packages/experimental/liveshare-protocol': 'Shared wire frames and identity contract; plain module exports with no plugin entry.',
-  'packages/identity/anonymous-user-id': 'Harness-home identity helper with no plugin registration.',
   'packages/sandbox/sandbox-windows-acl': 'Windows ACL sandbox library consumed by sandbox-local.',
   'packages/sdk/client': 'Client-process library; the spawned runtime owns plugin behavior.',
   'packages/sdk/protocol': 'Wire-protocol library with type declarations only.',
@@ -79,7 +73,6 @@ const PACKAGE_LIBRARIES: Readonly<Record<string, string>> = {
   'packages/session/session-format-v0-to-v1': 'Pure released-v0 codec and adjacent migration library.',
   'packages/session/session-format-v2-to-v3': 'Pure released-v2 codec and adjacent migration library.',
   'packages/session/session-format-v3-to-v4': 'Released V3 codec reuse and adjacent migration library.',
-  'packages/session/session-telemetry': 'Telemetry Service Definition and capture library; providers mount the backend.',
   'packages/session/session-title-llm': 'Shared LLM title-provider registration and request policy.',
   'packages/subprocess/win32-process': 'Low-level Win32 process and Job Object primitives.',
   'packages/test-support/session-snapshot': 'Test infrastructure; mounts nothing into a product composition.',

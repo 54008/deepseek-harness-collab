@@ -19,8 +19,6 @@ import { FileReference, FolderReference } from '../../ui-reference/src/client/Fi
 import { zh as referenceZh } from '../../ui-reference/src/client/locales.ts'
 import { createSecretRule } from '../../ui-secret-mask/src/client/secret-rule.ts'
 import { SecretText } from '../../ui-secret-mask/src/client/SecretText.tsx'
-import { goalCommandReferenceRule } from '../../ui-goal/src/client/user-text-rules.ts'
-import { GoalCommandReference } from '../../ui-goal/src/client/GoalCommandReference.tsx'
 
 /** Actions supplied by the unit's business-injection fixture, not by UserText owner data. */
 interface UserTextFixtureActions {
@@ -42,7 +40,7 @@ export function createUserTextFixture(actions: UserTextFixtureActions = {}): (in
   const registry = new UserTextRegistry(ctx)
   for (const rule of [
     quoteRule, createSecretRule(), sessionReferenceRule, skillReferenceRule, fileReferenceRule, folderReferenceRule,
-    goalCommandReferenceRule, collapseWhitespaceRule, trimWhitespaceRule,
+    collapseWhitespaceRule, trimWhitespaceRule,
   ]) registry.register(rule)
   const useUserTextRevision = bindSnapshotSelector({
     getSnapshot: () => registry.getSnapshot(),
@@ -67,7 +65,6 @@ export function createUserTextFixture(actions: UserTextFixtureActions = {}): (in
       case 'file': return createElement(FileReference, { ...owner, openFile, usePathPresence, t, useContextMenu: contextMenuHook(), resolveFilePath: (path: string) => path } as ComponentProps<typeof FileReference>)
       case 'folder': return createElement(FolderReference, { ...owner, usePathPresence } as ComponentProps<typeof FolderReference>)
       case 'skill': return createElement(SkillReference, { ...owner, openSkill } as ComponentProps<typeof SkillReference>)
-      case 'command': return createElement(GoalCommandReference, owner as ComponentProps<typeof GoalCommandReference>)
       default: return options?.fallback ?? null
     }
   }

@@ -1314,13 +1314,8 @@ describe('PluginManagerPage', () => {
         ...[
           '@deepseek-ai/dsh-base',
           '@deepseek-ai/dsh-web-app',
-          '@deepseek-ai/dsh-desktop-host',
           '@deepseek-ai/dsh-headless',
-          '@deepseek-ai/dsh-sdk-app',
-          '@deepseek-ai/dsh-sdk-preset',
           '@deepseek-ai/dsh-acp-app',
-          '@deepseek-ai/dsh-sdk-minimal',
-          '@deepseek-ai/dsh-experimental-tool-worktree',
         ].map(name => pkg({ name })),
         pkg({ name: '@acme/dsh-base', readOnlyReason: 'management-required' }),
         pkg({ name: 'dsh-better-sidebar' }),

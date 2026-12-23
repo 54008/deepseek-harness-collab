@@ -752,7 +752,6 @@ describe('auditStartupEntries', () => {
     'connection',
     'headless-runner',
     'acp',
-    'sdk-jsonrpc-server',
   ]
 
   interface FakeEntry {
@@ -801,7 +800,7 @@ describe('auditStartupEntries', () => {
     const original = new Error('todo apply failure')
     await auditStartupEntries(ctxWith([
       { options: { id: 'missing-tool', name: './missing.mjs' }, parent: { tree: { import: () => Promise.resolve() } } },
-      { fiber: fiber(3, original), options: { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo' } },
+      { fiber: fiber(3, original), options: { id: 'optional-tool', name: '@deepseek-ai/dsh-optional-tool' } },
       {
         fiber: fiber(0, undefined, { ready: {}, missing: {} }, ['ready']),
         options: { id: 'waiting-tool', name: './waiting.mjs' },
@@ -811,14 +810,14 @@ describe('auditStartupEntries', () => {
     expect(warn).toHaveBeenCalledWith([
       `${NAME}: warning: 3 entries did not activate`,
       'missing-tool (./missing.mjs): failed to import',
-      `tool-todo (@deepseek-ai/dsh-tool-todo): ${original.stack!}`,
+      `optional-tool (@deepseek-ai/dsh-optional-tool): ${original.stack!}`,
       'waiting-tool (./waiting.mjs): pending (waiting for service: missing)',
       '',
     ].join('\n'))
   })
 
   it.each([
-    { id: 'tool-todo', required: false },
+    { id: 'optional-tool', required: false },
     { id: 'webserver', required: true },
   ])('reports a throwing disabled expression on $id (required: $required)', async ({ id, required }) => {
     const error = new Error('disabled evaluation failed')
@@ -918,12 +917,12 @@ describe('auditStartupEntries', () => {
     const optionalError = new Error('todo unavailable')
     const error = await auditStartupEntries(ctxWith([
       { fiber: fiber(3, requiredError), options: { id, name: './required.mjs' } },
-      { fiber: fiber(3, optionalError), options: { id: 'tool-todo', name: '@deepseek-ai/dsh-tool-todo' } },
+      { fiber: fiber(3, optionalError), options: { id: 'optional-tool', name: '@deepseek-ai/dsh-optional-tool' } },
     ]), NAME, warn).catch((error: unknown) => error)
     expect(error).toBeInstanceOf(StartupError)
     expect((error as Error).message).toContain(`${NAME}: startup failed: 1 required plugin did not activate`)
     expect((error as Error).message).toContain(`  ${id} (required)\n    Package: ./required.mjs`)
-    expect((error as Error).message).toContain('  tool-todo\n    Package: @deepseek-ai/dsh-tool-todo')
+    expect((error as Error).message).toContain('  optional-tool\n    Package: @deepseek-ai/dsh-optional-tool')
     expect(((error as Error).cause as AggregateError).errors).toEqual([requiredError, optionalError])
     expect(warn).not.toHaveBeenCalled()
   })
@@ -931,17 +930,17 @@ describe('auditStartupEntries', () => {
   it('fails startup for required options their group rejected and lists optional ones', async () => {
     const error = await auditStartupEntries(ctxWith([], [
       { id: 'webserver', name: './webserver.mjs', disabled: 'yes' },
-      { id: 'tool-todo', name: 7 },
+      { id: 'optional-tool', name: 7 },
       { id: 'valid', name: './valid.mjs' },
     ]), NAME, vi.fn()).catch((error: unknown) => error)
     expect(error).toBeInstanceOf(StartupError)
     const message = (error as Error).message
     expect(message).toContain(`${NAME}: startup failed: 1 required plugin did not activate`)
     expect(message).toContain('  webserver (required)\n    Package: ./webserver.mjs\n    invalid entry options: EntryValidationError: invalid entry options:\n      - disabled must be a boolean (at disabled)')
-    expect(message).toContain('  tool-todo\n    Package: 7\n')
+    expect(message).toContain('  optional-tool\n    Package: 7\n')
     expect(message).not.toContain('valid.mjs')
     expect((error as StartupError).entries.map(entry => [entry.id, entry.required, entry.fiberState])).toEqual([
-      ['webserver', true, undefined], ['tool-todo', false, undefined],
+      ['webserver', true, undefined], ['optional-tool', false, undefined],
     ])
   })
 

@@ -5,8 +5,6 @@
  * returns; Session-scope disposal releases the shell and its resources.
  */
 import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
-import type { PlanProjection } from '@deepseek-ai/dsh-plan-mode/types'
-import type { GoalProjection } from '@deepseek-ai/dsh-goal/types'
 import type { Context } from '@deepseek-ai/cordis'
 import type {
   ISessions, SessionBinding, SessionFace, SessionReference, SessionSnapshot,
@@ -158,8 +156,6 @@ export class InputHub implements SessionInputResolver {
       submissionState: () => {
         const state = session.getSnapshot()
         const model = session.projections.faceOf('modelSelection').getSnapshot() as ModelSelectionProjection | undefined
-        const plan = session.projections.faceOf('plan').getSnapshot() as PlanProjection | undefined
-        const goal = session.projections.faceOf('goal').getSnapshot() as GoalProjection | null | undefined
         const agentPreset = session.projections.faceOf('agentPreset').getSnapshot()
         const selection = model?.next ?? model?.lastUsed
         return Object.freeze({
@@ -168,7 +164,7 @@ export class InputHub implements SessionInputResolver {
             provider: selection.provider, name: selection.model,
             ...selection.reasoningEffort === undefined ? {} : { effort: selection.reasoningEffort },
           }) },
-          runMode: plan?.active ? 'plan' : goal?.goal.phase === 'active' ? 'goal' : 'default',
+          runMode: 'default',
           running: state.running,
           newSession: state.blank,
           ...typeof agentPreset === 'string' ? { agentPreset } : {},

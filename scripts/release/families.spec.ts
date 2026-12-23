@@ -88,8 +88,8 @@ describe('release families', () => {
       version: '0.0.1',
       publishConfig: { access: 'public' },
     }))
-    write(join(root, 'packages/experimental/inspector/package.json'), JSON.stringify({
-      name: '@deepseek-ai/dsh-experimental-inspector',
+    write(join(root, 'packages/experimental/removed/package.json'), JSON.stringify({
+      name: '@deepseek-ai/dsh-removed-experimental',
       version: '0.0.1',
       private: true,
     }))

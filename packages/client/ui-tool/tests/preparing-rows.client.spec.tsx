@@ -14,7 +14,6 @@ import { ReadImageRow } from '../src/client/tool/toolviews/read-image-row.tsx'
 import { SearchRow } from '../src/client/tool/toolviews/search-row.tsx'
 import { WebRow } from '../src/client/tool/toolviews/web-row.tsx'
 import { DetailsRow } from '../src/client/tool/toolviews/details-row.tsx'
-import { TodoRow } from '../src/client/tool/toolviews/todo-row.tsx'
 import { AskQuestionRow } from '../src/client/tool/toolviews/ask-question-row.tsx'
 import { BashRow } from '../src/client/tool/toolviews/bash-sample.tsx'
 import { parsedToolCall } from '../src/client/tool/models/raw-tool-call.ts'
@@ -22,19 +21,19 @@ import { toolRowModel } from '../src/client/tool/models/tool-call-model.ts'
 
 afterEach(cleanup)
 
-type Props = Parameters<typeof GenericToolCard>[0] & Parameters<typeof TodoRow>[0]
+type Props = Parameters<typeof GenericToolCard>[0]
   & Parameters<typeof ReadImageRow>[0] & Parameters<typeof AskQuestionRow>[0]
 
 function preparation(name: string, args = new PartialArguments()): Extract<Props, { phase: 'preparing' }> {
   return {
     getFileTriggerProps: () => ({}),
-    useContextMenu: contextMenuHook(), resolveFilePath: path => path,
+    useContextMenu: contextMenuHook(), resolveFilePath: (path: string) => path,
     phase: 'preparing', callId: 'call', toolName: name,
     block: { phase: 'preparing', args, callId: 'call', name, turn: 1, step: 1, time: 1, subCalls: [] },
     cwd: '/workspace', t: makeTranslate(en, common), useDisclosure, openFile: vi.fn(), loadImage: vi.fn(),
     useTodoHistory: vi.fn(), useSession: vi.fn(() => false), renderSlot: vi.fn(() => null),
     useProjection: vi.fn(() => undefined), revealPanel: vi.fn(() => false), reviewPanel: vi.fn(() => false),
-  } as Extract<Props, { phase: 'preparing' }>
+  } as unknown as Extract<Props, { phase: 'preparing' }>
 }
 
 describe('tool preparation', () => {
@@ -48,7 +47,7 @@ describe('tool preparation', () => {
   it.each([
     ['read', ReadRow], ['read_image', ReadImageRow], ['write', FileMutationRow], ['edit', FileMutationRow], ['apply_patch', FileMutationRow],
     ['grep', SearchRow], ['glob', SearchRow], ['web_search', WebRow], ['web_fetch', WebRow],
-    ['todo_write', TodoRow], ['ask_user_question', AskQuestionRow], ['subagent', DetailsRow], ['subagent_fork', DetailsRow],
+    ['ask_user_question', AskQuestionRow], ['subagent', DetailsRow], ['subagent_fork', DetailsRow],
     ['run_code', GenericToolCard], ['custom_tool', GenericToolCard],
   ] as const)('%s has a tool-owned prefix without arguments or disclosure', (name, Component) => {
     const props = preparation(name)

@@ -138,7 +138,7 @@ export class RoomConsole {
  * @returns The native result projected onto MCP after the Agent settles.
  */
 export async function runRoomTurn(
-  agent: Agent, room: RoomConsole, name: string, subject: string, signal: AbortSignal,
+  agent: Agent, _room: RoomConsole, name: string, _subject: string, signal: AbortSignal,
   execute: (active: AbortSignal) => Promise<CallToolResult>,
 ): Promise<CallToolResult> {
   await agent.whenIdle()
@@ -154,14 +154,6 @@ export async function runRoomTurn(
     try {
       const active = AbortSignal.any([signal, step.signal])
       active.throwIfAborted()
-      if (name === 'create_goal' || name === 'update_goal') {
-        const answer = await room.prompt('\nB 端目标变更\n' + subject + '\n确认将此请求作为你的目标请输入 YES > ', active)
-        if (answer === 'YES') {
-          agent.session.append('user/message', createUserMessage({
-            source: { kind: 'user' }, content: [{ type: 'text', text: subject }],
-          }), { surfaceOp: 'append' })
-        }
-      }
       result = await execute(active)
     } catch (error) {
       fault = error

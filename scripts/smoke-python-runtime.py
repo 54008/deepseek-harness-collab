@@ -813,7 +813,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scenario",
-        choices=("all", "sdk-default", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-mcp", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-profile-plugin", "sdk-plugin-manager", "sdk-office", "sdk-authoring", "sdk-cua-skill", "sdk-live", "runner", "direct"),
         default="all",
     )
     parser.add_argument("--exe", type=Path)
@@ -832,10 +831,7 @@ def main() -> None:
         parser.error("--scenario sdk-profile-plugin requires --installed-wheel")
     if args.installed_wheel:
         args.exe = assert_installed_wheel_environment()
-    if args.scenario in {"all", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-office", "sdk-authoring", "sdk-plugin-manager", "runner", "direct"} and args.exe is None:
         parser.error("--exe is required for custom, minimal, dynamic-tools, fs-search, spawn-node, snapshot, recovery, restart, office, runner, and direct scenarios")
-    if args.update_snapshots and args.scenario not in {"all", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-authoring"}:
-        parser.error("--update-snapshots requires --scenario sdk-minimal, sdk-minimal-in-history, sdk-dynamic-tools, sdk-snapshot, sdk-recovery, sdk-restart, sdk-authoring, or all")
     if args.exe is not None and not args.exe.is_file():
         parser.error(f"runtime executable does not exist: {args.exe}")
 
@@ -879,12 +875,8 @@ def main() -> None:
         if args.scenario in {"all", "sdk-custom"}:
             assert args.exe is not None
             smoke_sdk_custom(model.url, args.exe.resolve())
-        if args.scenario in {"all", "sdk-minimal"}:
             assert args.exe is not None
-            smoke_sdk_minimal(model.url, args.exe.resolve(), args.update_snapshots)
-        if args.scenario in {"all", "sdk-minimal-in-history"}:
             assert args.exe is not None
-            smoke_sdk_minimal(model.url, args.exe.resolve(), args.update_snapshots, in_history=True)
         if args.scenario in {"all", "sdk-dynamic-tools"}:
             assert args.exe is not None
             smoke_sdk_dynamic_tools(model.url, args.exe.resolve(), args.update_snapshots)
@@ -1452,303 +1444,6 @@ def smoke_sdk_custom(base_url: str, executable: Path) -> None:
             assert_session_log(sessions, root, expected)
 
 
-def smoke_sdk_minimal(
-    base_url: str, executable: Path, update_snapshots: bool, *, in_history: bool = False,
-) -> None:
-    """Exercise the shipped standalone minimal profile through the packaged executable."""
-    from deepseek_harness import DeepSeekHarness
-
-    # One mock model serves every scenario of a run, so the snapshot takes this turn's slice.
-    first_request = len(MockModelHandler.requests)
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-minimal-") as temporary:
-        root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
-        patches = ()
-        if in_history:
-            patch = root / "in-history.patch.yml"
-            patch.write_text(json.dumps([
-                {"id": "llm-deepseek", "config": {"models": [
-                    {"id": "smoke-model", "systemPromptUpdate": "in-history"},
-                ]}},
-                {"insert": [{
-                    "id": "in-history-prompt",
-                    "name": (Path(__file__).resolve().parent / "fixtures/python-sdk-in-history-prompt.mjs").as_uri(),
-                }]},
-            ]))
-            patches = (str(patch),)
-        with DeepSeekHarness(
-            provider="deepseek-official",
-            model="smoke-model",
-            cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
-            profile="sdk-minimal",
-            patches=patches,
-            api_key="sk-keyless-smoke",
-            base_url=base_url,
-            request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(MINIMAL_PROMPT, session_id="minimal-agent-smoke", time_zone=SNAPSHOT_TIME_ZONE)
-
-        event_text = json.dumps(result.events)
-        if MINIMAL_TEXT not in event_text:
-            raise AssertionError(f"minimal agent run emitted no final response: {result.events}")
-        assert_session_log(sessions, root, MINIMAL_TEXT, "COUNT=1", "COUNT=2")
-
-        requests = MockModelHandler.requests[first_request:]
-        if in_history:
-            logs = read_session_logs(sessions)
-            files = build_in_history_snapshot_files(result, requests, logs[result.session_id])
-            compare_snapshot_files(
-                files, update_snapshots, IN_HISTORY_SNAPSHOT_DIRECTORY, IN_HISTORY_SNAPSHOT_FILENAMES,
-            )
-        else:
-            files = build_minimal_snapshot_files(requests, root)
-            compare_snapshot_files(
-                files, update_snapshots, MINIMAL_SNAPSHOT_DIRECTORY, MINIMAL_SNAPSHOT_FILENAMES,
-            )
-
-
-def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: bool) -> None:
-    """Observe native tool changes through the shipped SDK profile and its durable log."""
-    from deepseek_harness import DeepSeekHarness
-
-    first_request = len(MockModelHandler.requests)
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-dynamic-tools-") as temporary:
-        root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        user_home = root / "user-home"
-        user_home.mkdir()
-        sessions = dsh_home / "sessions"
-        # Own the baseline instruction message instead of inheriting host instructions.
-        (root / "AGENTS.md").write_text("Use the tools requested by the user.\n", encoding="utf-8")
-        task = root / "dynamic-tool-task.txt"
-        task.write_text("Call snapshot_ping once.\n", encoding="utf-8")
-        patch = write_profile_patch(root, "dynamic-tools.patch.yml", sessions, [
-            {"id": "llm-deepseek", "config": {"models": [
-                {"id": "smoke-model", "toolUpdate": "addition-only"},
-            ]}},
-            {"id": "tool-bash", "disabled": True},
-            {"id": "tool-pwsh", "disabled": True},
-            {"id": "session-title-llm", "disabled": True},
-            # Export acknowledgements can change the request header sequence numbers.
-            {"id": "session-log-deepseek", "config": {"enabled": False}},
-            {"insert": [{
-                "id": "dynamic-tools",
-                "name": (Path(__file__).resolve().parent / "fixtures/python-sdk-dynamic-tools.mjs").as_uri(),
-            }]},
-        ])
-        with DeepSeekHarness(
-            provider="deepseek-official", model="smoke-model", cwd=str(root),
-            dsh_bin=str(executable), dsh_home=str(dsh_home), patches=(str(patch),),
-            env={
-                "DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1",
-                "HOME": str(user_home), "USERPROFILE": str(user_home),
-                "DSH_AGENTS_HOME": str(user_home / ".agents"),
-                # Pin the tool baseline independently of optional resources in the host cache.
-                "DSH_PRIMARY_RUNTIME": "",
-            },
-            api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(DYNAMIC_TOOLS_PROMPT, session_id="dynamic-tools-smoke", time_zone=SNAPSHOT_TIME_ZONE)
-        assert result.final_response == DYNAMIC_TOOLS_TEXT, result.final_response
-        assert task.read_text(encoding="utf-8") == "Call snapshot_ping once.\n"
-        logs = read_session_logs(sessions)
-        assert set(logs) == {result.session_id}, sorted(logs)
-        files = build_dynamic_tools_snapshot_files(
-            result, MockModelHandler.requests[first_request:], logs[result.session_id], root,
-        )
-        compare_snapshot_files(
-            files, update_snapshots, DYNAMIC_TOOLS_SNAPSHOT_DIRECTORY, DYNAMIC_TOOLS_SNAPSHOT_FILENAMES,
-        )
-
-
-def smoke_sdk_fs_search(base_url: str, executable: Path) -> None:
-    """Exercise real grep and glob spawns through the packaged executable."""
-    from deepseek_harness import DeepSeekHarness
-
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-fs-search-") as temporary:
-        root = Path(temporary).resolve()
-        (root / "needle.txt").write_text(f"{FS_SEARCH_MARKER}\n")
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
-        patch = write_profile_patch(root, "fs-search.patch.yml", sessions, [
-            {"id": "skill-filesystem", "disabled": True},
-            {"id": "tool-fs-search", "config": {"sampleOverCapGlobResults": False}},
-        ])
-        with DeepSeekHarness(
-            provider="deepseek-official",
-            model="smoke-model",
-            cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
-            patches=(str(patch),),
-            env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
-            },
-            api_key="sk-keyless-smoke",
-            base_url=base_url,
-            request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(FS_SEARCH_PROMPT, session_id="fs-search-smoke")
-
-        assert result.final_response == FS_SEARCH_TEXT, result.final_response
-        assert_session_log(sessions, root, FS_SEARCH_TEXT, FS_SEARCH_MARKER, "needle.txt")
-
-
-def smoke_sdk_spawn_node(base_url: str, executable: Path) -> None:
-    """A shell command starting with `node` must reach the machine's Node, not the executable."""
-    from deepseek_harness import DeepSeekHarness
-
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-spawn-node-") as temporary:
-        root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
-        patch = write_profile_patch(root, "spawn-node.patch.yml", sessions, [])
-        with DeepSeekHarness(
-            provider="deepseek-official",
-            model="smoke-model",
-            cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
-            patches=(str(patch),),
-            env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
-            },
-            api_key="sk-keyless-smoke",
-            base_url=base_url,
-            request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(SPAWN_NODE_PROMPT, session_id="spawn-node-smoke")
-
-        assert result.final_response == SPAWN_NODE_TEXT, result.final_response
-        assert_session_log(sessions, root, SPAWN_NODE_TEXT, "PKG_EXECPATH=ABSENT")
-
-
-def smoke_sdk_mcp(base_url: str, executable: Path | None) -> None:
-    """Discover and call an external stdio MCP tool through the packaged client."""
-    from deepseek_harness import DeepSeekHarness
-
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-mcp-") as temporary:
-        root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
-        server_script = root / "mcp_server.py"
-        server_script.write_text(MCP_SERVER_SCRIPT)
-        patch = write_mcp_patch(root, sessions, server_script)
-        discovery_log = server_script.with_suffix(".log")
-        with DeepSeekHarness(
-            provider="deepseek-official",
-            model="smoke-model",
-            cwd=str(root),
-            dsh_bin=None if executable is None else str(executable),
-            dsh_home=str(dsh_home),
-            patches=(str(patch),),
-            env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
-            },
-            api_key="sk-keyless-smoke",
-            base_url=base_url,
-            request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(MCP_PROMPT, session_id="mcp-smoke")
-
-        assert result.final_response == MCP_TEXT, result.final_response
-        assert discovery_log.read_text().splitlines() == [
-            "server/discover",
-            "initialize",
-            "notifications/initialized",
-            "tools/list",
-            "tools/call",
-        ]
-        assert_session_log(sessions, root, MCP_TEXT, "mcp__fixture__add", "42")
-
-
-def smoke_sdk_profile_plugin(base_url: str) -> None:
-    """Install an external bundle through Python's dsh command and load it in the SDK."""
-    from deepseek_harness import DeepSeekHarness
-
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-profile-plugin-") as temporary:
-        root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        plugin = root / "plugin"
-        plugin.mkdir()
-        (plugin / "package.json").write_text(json.dumps({
-            "name": "dsh-python-blackbox-plugin",
-            "version": "1.0.0",
-            "private": True,
-            "type": "module",
-            "exports": "./index.js",
-            "peerDependencies": {"@deepseek-ai/cordis": "*"},
-            "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
-        }, indent=2))
-        (plugin / "index.js").write_text(
-            "import { Context } from '@deepseek-ai/cordis'\n"
-            "export const name = 'python-sdk-blackbox-plugin'\n"
-            "export const inject = ['systemPrompt']\n"
-            "export function apply(ctx) {\n"
-            "  if (!(ctx instanceof Context)) throw new Error('external plugin loaded a second Cordis instance')\n"
-            "  ctx.effect(() => ctx.systemPrompt.section({\n"
-            "    name: 'python-sdk:blackbox-plugin',\n"
-            "    order: 10,\n"
-            f"    text: '{PROFILE_PLUGIN_MARKER}',\n"
-            "  }))\n"
-            "}\n"
-        )
-        (plugin / "cordis.patch.yml").write_text(json.dumps([{
-            "insert": [{"id": "python-sdk-blackbox-plugin", "name": "dsh-python-blackbox-plugin"}],
-        }], indent=2))
-
-        dsh = Path(sysconfig.get_path("scripts")) / ("dsh.exe" if IS_WINDOWS else "dsh")
-        environment = {**os.environ, "DSH_HOME": str(dsh_home)}
-        installed = subprocess.run(
-            [str(dsh), "plugin", "--profile", "sdk", "add", f"file:{plugin}"],
-            cwd=root,
-            env=environment,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-        if installed.returncode != 0:
-            raise AssertionError(
-                f"Python-installed dsh could not add the external profile plugin: "
-                f"returncode={installed.returncode} (0x{installed.returncode & 0xffffffff:08x}) "
-                f"stdout={installed.stdout!r} stderr={installed.stderr!r}"
-            )
-        manifest = json.loads((dsh_home / "profiles" / "sdk" / "package.json").read_text())
-        if "dsh-python-blackbox-plugin" not in manifest.get("dependencies", {}):
-            raise AssertionError(f"dsh plugin did not record the external dependency: {manifest}")
-        if "dsh-python-blackbox-plugin" not in manifest["dsh"]["profile"]["bundles"]:
-            raise AssertionError(f"dsh plugin did not activate the external bundle: {manifest}")
-
-        harness = DeepSeekHarness(
-            provider="deepseek-official",
-            model="smoke-model",
-            cwd=str(root),
-            dsh_home=str(dsh_home),
-            env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
-            },
-            api_key="sk-keyless-smoke",
-            base_url=base_url,
-            request_timeout_seconds=60,
-        )
-        try:
-            with harness:
-                result = harness.run(PROFILE_PLUGIN_PROMPT, session_id="profile-plugin-smoke")
-        except Exception as error:
-            raise AssertionError(
-                f"external profile plugin runtime failed: {harness.client._runtime_diagnostics()}"
-            ) from error
-
-        assert result.final_response == PROFILE_PLUGIN_TEXT, result.final_response
-        assert_zstd_session_log(dsh_home / "sessions")
-
 
 def smoke_sdk_snapshot(base_url: str, executable: Path, update_snapshots: bool) -> None:
     """Exercise native and PTC calls in independent packaged-runtime compositions."""
@@ -1780,7 +1475,6 @@ def smoke_sdk_snapshot_mode(
                 "parentSessionId": SNAPSHOT_SESSION_ID, "prompt": SNAPSHOT_DIRECT_CHILD_PROMPT,
                 "callId": "advanced-direct-child",
             }},
-            {"id": "snapshot-message-feedback", "name": "@deepseek-ai/dsh-message-feedback",
              "config": {"maxNoteBytes": 1024}},
             {"id": "snapshot-feedback-producer", "name": (
                 Path(__file__).resolve().parent.parent / "snapshots/sdk/text-turn/feedback-producer.mjs"

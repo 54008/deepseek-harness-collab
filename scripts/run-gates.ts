@@ -749,31 +749,9 @@ function ciWindowsCompleteGates(): Gate[] {
   ]
 }
 
-// Native Electron fixtures need the locked binary before Vitest removes ambient proxies.
-//
-// The installer fetches the 100 MB Electron release archive through the runner
-// proxy, and one gateway timeout there fails the required Windows coverage lane
-// before any test runs. On 2026-11-09 four jobs on three branches stopped at
-// `504 (Gateway Time-out)` for that URL after ~12 s, while other jobs fetched
-// the same archive minutes later (2.5 s from a warm cache, 14.7 s cold), so the
-// fetch gets three attempts instead of one. The wait outlasts the observed
-// gateway timeout, after which a fresh connection can reach the archive.
-function electronInstallGate(): Gate {
-  return {
-    id: 'electron-install',
-    label: 'Electron binary',
-    displayCommand: 'pnpm --filter @deepseek-ai/dsh-desktop exec install-electron',
-    ...pnpmInvocation(['--filter', '@deepseek-ai/dsh-desktop', 'exec', 'install-electron']),
-    env: { ELECTRON_GET_USE_PROXY: '1' },
-    retries: 2,
-    retryDelayMs: 15000,
-  }
-}
-
 function ciWindowsObservationalGates(): Gate[] {
   const predecessors = [
     ...ciStaticGates({ ownsBuild: true }),
-    electronInstallGate(),
     // Linux owns required lint and snapshots; Windows omits those duplicates.
     pnpmScript('duplication', 'duplication'),
     pnpmScript('publint', 'publint', { needs: ['build'] }),
@@ -1037,7 +1015,6 @@ function docSyncLeafGates(options: {
     pnpmScript('subsystem-pages', 'verify-subsystem-pages', { label: 'subsystem pages' }),
     pnpmScript('package-paths', 'verify-package-paths', { label: 'package paths' }),
     pnpmScript('tsconfig-paths', 'verify-tsconfig-paths', { label: 'tsconfig paths' }),
-    pnpmScript('sdk-preset-patches', 'verify-sdk-preset-patches', { label: 'SDK preset patches', quick: true }),
     pnpmScript('config-source-ownership', 'verify-config-source-ownership', { label: 'config source ownership' }),
     pnpmScript('package-readme-summaries', 'verify-package-readme-summaries', { label: 'package README Summaries', quick: true }),
     pnpmScript('package-readme-model-experience', 'verify-package-readme-model-experience', { label: 'package README model experience', quick: true }),
@@ -1085,11 +1062,8 @@ function builtBinSmokeGate(needs: string[] = ['build']): Gate {
     'apps/cli/tests/profiles/headless/tests/keyless-smoke.e2e.ts',
     'apps/cli/tests/profiles/headless/tests/source-tool.built.e2e.ts',
     'apps/cli/tests/built-bin.e2e.ts',
-    'apps/desktop/tests/acl-skill.built.e2e.ts',
-    'apps/desktop/tests/installed-docs-asar.built.e2e.ts',
     'packages/test-support/agent-loop-testkit/tests/built-register-test-agent.e2e.ts',
     'packages/host/directory-picker-native/tests/built-worker.e2e.ts',
-    'packages/sdk/server/tests/built-scope-carrier.e2e.ts',
     'packages/deliverables/tool-present/tests/built-errors.e2e.ts',
     'packages/subprocess/subprocess-local/tests/spawn-runner-built.e2e.ts',
     'packages/subagent/subagent-codex/tests/loader-composition.e2e.ts',
@@ -1102,7 +1076,6 @@ function builtBinSmokeGate(needs: string[] = ['build']): Gate {
     'packages/ptc-runtime/ptc-runtime-node/tests/built-lib.e2e.ts',
     'packages/session/session-persistence-jsonl/tests/built-migration-worker.e2e.ts',
     'packages/lsp/lsp-stdio/tests/built-lib.e2e.ts',
-    'packages/experimental/browser-use-stagehand-native/tests/built-attachment.e2e.ts',
   ], {
     label: 'built-bin smoke',
     needs,

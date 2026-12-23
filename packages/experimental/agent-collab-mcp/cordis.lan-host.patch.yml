@@ -49,10 +49,6 @@
       config:
         path: ':memory:'
         openAt: first-search
-    - id: tool-session-query
-      name: '@deepseek-ai/dsh-tool-session-query'
-
-    # Resolve relative paths on B. The session's canonical cwd owns the policy root.
     - id: sandbox-policy
       name: '@deepseek-ai/dsh-sandbox-policy'
       config:
@@ -100,8 +96,6 @@
       name: '@deepseek-ai/dsh-terminal-bash'
       config:
         shellDialect: !!js "process.platform === 'win32' ? 'pwsh' : 'bash'"
-    - id: tool-terminal
-      name: '@deepseek-ai/dsh-tool-terminal'
     - id: tool-bash-persistent
       name: '@deepseek-ai/dsh-tool-bash-persistent'
       disabled: !!js process.platform === 'win32'
@@ -112,10 +106,6 @@
       disabled: !!js process.platform !== 'win32'
       config:
         toolName: pwsh_persistent
-    - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
-    - id: tool-worktree
-      name: '@deepseek-ai/dsh-experimental-tool-worktree'
     - id: tool-str-replace-editor
       name: '@deepseek-ai/dsh-tool-str-replace-editor'
     - id: plugin-manager
@@ -126,12 +116,6 @@
       name: '@deepseek-ai/dsh-plugin-market'
     - id: tool-plugin-market
       name: '@deepseek-ai/dsh-plugin-market/tools'
-    - id: cordis-host-runner
-      name: '@deepseek-ai/dsh-cordis-host-runner'
-    - id: tool-cordis
-      name: '@deepseek-ai/dsh-tool-cordis'
-
-    # The language server executable and extension map are chosen on B.
     - id: lsp
       name: '@deepseek-ai/dsh-lsp'
       disabled: !!js "!process.env.DSH_COLLAB_LSP_SERVERS"
@@ -201,14 +185,6 @@
 
     - id: tool-timeouts
       name: '@deepseek-ai/dsh-tool-call-timeout-policy'
-    - id: goal
-      name: '@deepseek-ai/dsh-goal'
-    - id: tool-goal
-      name: '@deepseek-ai/dsh-tool-goal'
-    - id: tool-todo
-      name: '@deepseek-ai/dsh-tool-todo'
-      config:
-        allowParallelInProgress: true
     - id: subagent
       name: '@deepseek-ai/dsh-subagent'
     - id: subagent-spawn-in-process
@@ -257,15 +233,6 @@
         screenshotTarget:
           longEdge: 2048
           maxBytes: 2097152
-    - id: cua-macos
-      name: '@deepseek-ai/dsh-cua-macos'
-      disabled: !!js process.platform !== 'darwin' || process.env.DSH_COLLAB_CUA !== '1'
-      config:
-        agentPreset: ptc
-        screenshotTarget:
-          longEdge: 2048
-          maxBytes: 2097152
-
     - id: collab-mcp
       name: '@deepseek-ai/dsh-agent-collab-mcp'
       config:

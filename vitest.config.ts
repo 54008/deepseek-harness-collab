@@ -32,9 +32,6 @@ const windowsUnsupportedPackages = process.platform === 'win32'
       'packages/shell/bash-local',
       'packages/shell/bash-sandbox',
       'packages/shell/tool-bash',
-      'packages/experimental/hook-protocol',
-      'packages/experimental/hooks-claude-code',
-      'packages/experimental/hooks-codex',
       'packages/terminal/terminal-bash',
       'packages/sandbox/sandbox-local',
       // Registers nothing on Windows, whose process confinement ignores additional writable directories.
@@ -64,14 +61,11 @@ const windowsUnsupportedTests = process.platform === 'win32'
       // Oracle-diff suites: they compare the worker's POSIX path/url faces
       // against the host Node's own answers, which are win32 semantics on
       // Windows. The worker always speaks POSIX; the Linux lanes hold the diff.
-      'packages/experimental/webworker-runtime/tests/node/path-diff.spec.ts',
-      'packages/experimental/webworker-runtime/tests/node/shim-diff.spec.ts',
       // The subprocess ladder over the worker's child_process face: its kill
       // rung reaches the in-worker process table through `process.kill`,
       // which the ladder's win32 branch replaces with taskkill-by-real-pid —
       // undeliverable to a table pid. The worker host always reports 'linux',
       // so the Linux lanes hold the ladder.
-      'packages/experimental/webworker-runtime/tests/node/child-process.spec.ts',
       // Remote file and search functions run with POSIX paths, modes, and permission failures; the remote
       // execution host daemons they target are POSIX-tested, and the Linux and macOS lanes hold these suites.
       'packages/fs/fs-exec-host/tests/exec-host.spec.ts',
@@ -80,16 +74,7 @@ const windowsUnsupportedTests = process.platform === 'win32'
     ]
   : []
 
-// These suites compare against or assemble the Worker's fixed Linux platform.
-// Host-native Windows and macOS behavior is not their oracle.
-const nonLinuxWebWorkerTests = process.platform === 'linux'
-  ? []
-  : [
-      'packages/experimental/webworker-runtime/tests/node/fs-watch-stream.spec.ts',
-      'packages/experimental/webworker-runtime/tests/node/sandbox-stack.spec.ts',
-    ]
-
-const platformUnsupportedTests = [...windowsUnsupportedTests, ...nonLinuxWebWorkerTests]
+const platformUnsupportedTests = windowsUnsupportedTests
 
 const windowsUnsupportedCoveragePackages = process.platform === 'win32'
   ? [...windowsUnsupportedPackages, 'packages/subprocess/*']
@@ -134,18 +119,6 @@ const windowsRunnerCoverageExclusions = process.platform === 'win32'
       // Windows suite through the real backend.
       'packages/session/session-persistence-jsonl/src/lease.ts',
       'packages/session/session-persistence-sqlite/src/lease.ts',
-      // The macOS provider transport uses Unix sockets; POSIX lanes cover its real socket lifecycle.
-      'packages/computer-use/cua-macos/src/shared-native.ts',
-      // The GitHub CLI runner's suite stands in for `gh` with POSIX shell
-      // scripts and skips on Windows: the Linux and macOS lanes hold its
-      // per-file 100%, while the provider suite pins its callers everywhere.
-      'packages/experimental/forge-github/src/gh.ts',
-      // The GitLab CLI runner's suite does the same with a POSIX `glab` stand-in.
-      'packages/experimental/forge-gitlab/src/glab.ts',
-      // The panel's Git failure and environment cases stand in for `git` with
-      // POSIX shell scripts and skip on Windows: the Linux and macOS lanes hold
-      // its per-file 100%, while its real-Git cases run everywhere.
-      'packages/experimental/client-ui-forge/src/git.ts',
     ]
   : []
 
@@ -214,58 +187,20 @@ const processBoundTests = [
   'packages/ptc-runtime/ptc-runtime-node/tests/imports.spec.ts',
 ]
 
-// Claude Code's test-kit module names, served by the mods bridge's test support so the example mods' tests import them unchanged.
-const claudeCodeTestingAliases = {
-  'claude-code/testing': fileURLToPath(new URL('./packages/experimental/claude-code-mods/tests/support/claude-code-testing.ts', import.meta.url)),
-  'claude-code': fileURLToPath(new URL('./packages/experimental/claude-code-mods/tests/support/claude-code.ts', import.meta.url)),
-}
-
 // These client entries statically import their generated `./remote` contribution, which exists
 // only in built `lib/` output. On a clean checkout Vite resolves that import while transforming the
 // entry, before `vi.mock` can answer it, so the jsdom assembly suites need a resolvable stand-in.
-const liveshareRemoteBuild = fileURLToPath(new URL('./packages/experimental/liveshare/lib/typert.remote-client.js', import.meta.url))
-const chatImportRemoteBuild = fileURLToPath(new URL('./packages/account/deepseek-chat-import/lib/typert.remote-client.js', import.meta.url))
-const autoResumeRemoteBuild = fileURLToPath(new URL('./packages/experimental/session-auto-resume/lib/typert.remote-client.js', import.meta.url))
 const hmrRemoteBuild = fileURLToPath(new URL('./packages/client/hmr/lib/typert.remote-client.js', import.meta.url))
-const connectorsRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-connectors/lib/typert.remote-client.js', import.meta.url))
-const sidechatRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-sidechat/lib/typert.remote-client.js', import.meta.url))
-const execHostRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/lib/typert.remote-client.js', import.meta.url))
 const cuaRemoteBuild = fileURLToPath(new URL('./packages/computer-use/cua/lib/typert.remote-client.js', import.meta.url))
-const appCastRemoteBuild = fileURLToPath(new URL('./packages/computer-use/app-cast/lib/typert.remote-client.js', import.meta.url))
-const frameForwardingRemoteBuild = fileURLToPath(new URL('./packages/shared-texture/frame-forwarding/lib/typert.remote-client.js', import.meta.url))
 const generatedRemoteAliases = {
   ...existsSync(hmrRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-client-hmr/remote': fileURLToPath(new URL('./packages/client/hmr/tests/generated-remote-stub.ts', import.meta.url)),
   },
-  ...existsSync(liveshareRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-experimental-liveshare/remote': fileURLToPath(new URL('./packages/experimental/liveshare/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(chatImportRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-deepseek-chat-import/remote': fileURLToPath(new URL('./packages/account/deepseek-chat-import/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(connectorsRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-connectors/remote': fileURLToPath(new URL('./packages/experimental/client-ui-connectors/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(sidechatRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-sidechat/remote': fileURLToPath(new URL('./packages/experimental/client-ui-sidechat/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(execHostRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-exec-host/remote': fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(autoResumeRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-session-auto-resume/remote': fileURLToPath(new URL('./packages/experimental/session-auto-resume/tests/generated-remote-stub.ts', import.meta.url)),
-  },
   ...existsSync(cuaRemoteBuild) ? {} : {
     '@deepseek-ai/dsh-cua/remote': fileURLToPath(new URL('./packages/computer-use/cua/tests/generated-remote-stub.ts', import.meta.url)),
   },
-  ...existsSync(appCastRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-app-cast/remote': fileURLToPath(new URL('./packages/computer-use/app-cast/tests/generated-remote-stub.ts', import.meta.url)),
-  },
-  ...existsSync(frameForwardingRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-frame-forwarding/remote': fileURLToPath(new URL('./packages/shared-texture/frame-forwarding/tests/generated-remote-stub.ts', import.meta.url)),
-  },
 }
-const testingAliases = { ...claudeCodeTestingAliases, ...generatedRemoteAliases }
+const testingAliases = generatedRemoteAliases
 const testPlugins = () => [
   pathsPlugin(),
   standardDecoratorPlugin(),
@@ -388,37 +323,6 @@ export default defineConfig({
         'packages/client/ui-layout/src/*',
         'packages/client/web/src/*',
         'packages/host/webserver/src/*',
-        // The browser-worker runtime and its image packer: the executing
-        // composition is a real dedicated Worker driven by the web browser lane
-        // (apps/web/tests/preview-boot.e2e.ts), which unit-process V8 coverage
-        // cannot observe. Unit specs cover the algorithmic cores; the assembled
-        // evidence is that boot. TODO(webworker): revisit when a browser-grade
-        // coverage lane exists.
-        'packages/experimental/webworker-runtime/src/**',
-        'packages/experimental/webworker-packer/src/*',
-        // Inspector execution adapters run in a Node Worker, the Host native
-        // inspector session, or a browser realm, outside attributable parent
-        // Vitest coverage.
-        'packages/experimental/inspector/src/client/**',
-        // The Slot inspector binds live page DOM and browser layout geometry;
-        // source specs pin the query and state branches and the tab-host Web
-        // e2e owns the assembled browser interaction.
-        'packages/experimental/client-ui-slot-inspector/src/client/**',
-        'packages/experimental/inspector/src/host/bridge/**',
-        'packages/experimental/inspector/src/host/cdp/**',
-        'packages/experimental/inspector/src/worker/bridge/**',
-        'packages/experimental/inspector/src/worker/cdp/**',
-        'packages/experimental/inspector/src/worker/realms/**',
-        'packages/experimental/inspector/src/worker/{entry,server}.ts',
-        // Keep already-complete Inspector modules under the per-file gate and
-        // enumerate the remaining direct-test debt instead of exempting src/**.
-        // TODO(inspector): close these branch gaps and remove the entries.
-        'packages/experimental/inspector/src/shared/bridge/{control-codec,rpc}.ts',
-        'packages/experimental/inspector/src/shared/bridge/messages/observation.ts',
-        'packages/experimental/inspector/src/shared/bridge/messages/query/codec.ts',
-        'packages/experimental/inspector/src/shared/bridge/messages/runtime/{command-codec,console-frames,frames,value-codec}.ts',
-        'packages/experimental/inspector/src/shared/bridge/messages/sources/{codec,frames}.ts',
-        'packages/experimental/inspector/src/worker/inspection/{cordis-store,query-router,realm-store}.ts',
         // Web config-tree boot round: the new host-side web-transport halves
         // whose remaining branches need real-composition/process harnesses.
         // TODO(gui): cover and remove with the client test lane above.
@@ -435,31 +339,12 @@ export default defineConfig({
         // The Team browser entry binds its source-covered mount lifecycle to
         // the generated Team Remote contribution, which likewise exists only in lib.
         'packages/client/ui-agent-team/src/client/index.ts',
-        // The speech entry also imports generated Remote definitions; voice-input.e2e.ts
-        // exercises the built entry, while source tests cover mountVoiceInput.
-        'packages/experimental/client-ui-voice-input/src/client/index.ts',
-        // The read-aloud entry imports generated Remote definitions as well; read-aloud.e2e.ts
-        // exercises the built entry, while source tests cover mountReadAloud.
-        'packages/experimental/client-ui-read-aloud/src/client/index.ts',
         // The permission entry binds generated Remote code; cua-permissions.e2e.ts covers
         // its built entry, while source tests exercise mountCuaPermissions and its UI.
         'packages/computer-use/cua/src/client/index.ts',
-        // The mods band entry imports the bridge's generated Remote contribution, which exists only in lib;
-        // the Web snapshot exercises the built entry, while source tests cover mountModsBand.
-        'packages/experimental/client-ui-claude-code-mods/src/client/index.ts',
         // The access entry imports its generated Remote contribution, which exists only in lib;
         // the Web snapshot exercises the built entry, while source tests cover mountAccess.
         'packages/api/remote-access/src/client/index.ts',
-        // The forge panel entry imports its generated Remote contribution, which exists only in lib;
-        // forge-panel.e2e.ts exercises the built entry, while source tests cover mountForgePanel.
-        'packages/experimental/client-ui-forge/src/client/index.ts',
-        // The Office preview entry imports its generated Remote contribution, which exists only in lib;
-        // the built Desktop Client loads it, while source tests cover mountOfficePreview.
-        'packages/experimental/client-ui-office-frame-forwarding/src/client/index.ts',
-        // The frame-forwarding entry imports its generated Remote contribution the same way; source tests cover mountFrameForwarding.
-        'packages/shared-texture/frame-forwarding/src/client/index.ts',
-        // The application casting entry imports its generated Remote contribution the same way; source tests cover mountAppCast.
-        'packages/computer-use/app-cast/src/client/index.ts',
         // Slash/command/input round: per-file gaps deferred with the same
         // client-lane debt. TODO(gui): cover and remove with the lane above.
         'packages/client/ui-commands/src/index.ts',
@@ -487,14 +372,9 @@ export default defineConfig({
         'packages/client/ui-primitives/src/client/JsonTree.tsx',
         'packages/client/ui-settings-models/src/client/DeepSeekOnboardingDialog.tsx',
         'packages/client/ui-settings-models/src/client/welcome-store.ts',
-        'packages/extensions/{cordis-client-runner,cordis-host-runner,tool-cordis,ui-cordis}/src/**/*.{ts,tsx}',
         // Typert correctness is checked by its uninstrumented suites,
         // including compiler fixtures and byte-for-byte catalog reproduction.
         'packages/typert/*/src/**/*.{ts,tsx}',
-        // Experimental webworker-runtime is outside the coverage requirement
-        // by decision: its correctness signal is its uninstrumented suite and
-        // the packer's end-to-end image spec.
-        'packages/experimental/webworker-runtime/src/**/*.ts',
         // Command executor lifecycle branches need the same maturing lanes.
         // TODO(gui): cover and remove with the client test lane above.
         'packages/interaction/commands/src/index.ts',

@@ -1,11 +1,65 @@
 # 架构
 
-项目分为两个角色。
+项目保留两个运行角色。A 端负责模型和本机 Agent，B 端负责局域网房间和远程工作区。B 端不会再启动第二个模型来处理普通工具调用。
 
-- A 端拥有模型进程和 A 端本机工具。
-- B 端为每个通过认证的 MCP 会话创建一个 Harness Agent。
-- 局域网房间使用 Bearer 房间码认证请求。
-- 服务端在请求时将原生工具定义投影成 MCP Schema。
-- 调用统一进入 `ctx.tools.execute()`，参数校验、沙箱、授权、取消、任务管理和结果渲染继续由 Harness 原生服务处理。
+```text
+A 端主机                                                     B 端主机
+┌───────────────────────┐       HTTP/MCP       ┌──────────────────────────┐
+│ 模型 / Agent 进程      │ ───────────────────▶ │ dsh-collab-host.exe       │
+│                       │  Bearer 房间码       │                          │
+│ 本机工具              │ ◀─────────────────── │ LAN Room                 │
+│ mcp__collab__*        │  工具结果             │ 39875/tcp                │
+└──────────┬────────────┘                      └────────────┬─────────────┘
+           │                                                │
+           │                                                ▼
+           │                                      ┌────────────────────────┐
+           │                                      │ agent-collab-mcp        │
+           │                                      │ MCP schema / session   │
+           │                                      └────────────┬───────────┘
+           │                                                   │
+           │                                                   ▼
+           │                                      ┌────────────────────────┐
+           │                                      │ 原生 Harness Agent      │
+           │                                      │ 权限 / 审批 / 沙箱      │
+           │                                      │ jobs / session          │
+           │                                      └─────┬──────────┬───────┘
+           │                                            │          │
+           │                                            ▼          ▼
+           │                                   ┌────────────┐ ┌──────────────┐
+           │                                   │ 原生工具    │ │ exec-host    │
+           │                                   │ 文件/搜索   │ │ 本机执行主机  │
+           │                                   │ pwsh/jobs   │ │ PowerShell   │
+           │                                   └──────┬─────┘ └──────┬───────┘
+           │                                          │              │
+           │                                          └──────┬───────┘
+           │                                                 ▼
+           │                                      ┌────────────────────────┐
+           │                                      │ B 固定工作目录          │
+           │                                      │ workspace-write 沙箱    │
+           │                                      └────────────────────────┘
+```
 
-普通工具调用不会在 B 端启动第二个模型。联网搜索或委派子代理等需要模型的功能才会使用 B 端凭据。
+## 请求流程
+
+1. A 端通过 MCP 发送工具名称、参数和房间码。
+2. B 端验证 `Authorization: Bearer <房间码>`，为每个 MCP 会话创建原生 Harness Agent。
+3. `agent-collab-mcp` 将请求交给原生 `ctx.tools.execute()`。参数校验、权限、审批、取消和任务结果都由 Harness 服务处理。
+4. 需要执行命令时，原生工具通过 `exec-host` 选择 Windows PowerShell 或 POSIX shell。Windows B 端使用 `pwsh` 和 `pwsh_persistent`。
+5. 结果通过 MCP 返回 A 端。工作目录由 B 端启动配置固定，运行中的菜单不能修改它。
+
+## 目录职责
+
+| 目录 | 作用 |
+| --- | --- |
+| `packages/experimental/agent-collab-mcp` | 房间 HTTP 服务、MCP 投影、房间码和 B 端控制菜单 |
+| `packages/experimental/exec-host*` | 原生执行主机、策略和 SSH 扩展接口 |
+| `packages/shell/tool-pwsh` | PowerShell 工具 |
+| `packages/shell/tool-pwsh-persistent` | 持久 PowerShell 会话 |
+| `packages/fs` | 文件、补丁、搜索和观察策略 |
+| `packages/jobs` | Jobs 服务和工具 |
+| `scripts/lan-host-bootstrap.mjs` | Windows 启动菜单、环境变量和 Profile 引导 |
+| `scripts/build-lan-host-exe.ts` | 生成 Windows B 端发行包 |
+
+## 已移除范围
+
+Electron Desktop、Desktop Publisher、SDK Server、连接器、Goal、Plan、Todo、Telemetry、macOS CUA 和无关实验模块已经从工作区、Profile、Bundle 和构建图中移除。`room.ts` 的房间码和授权逻辑保持原生实现。

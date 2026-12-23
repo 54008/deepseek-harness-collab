@@ -18,7 +18,6 @@ import { officeToolview } from './tool/toolviews/office-row.tsx'
 import { searchToolview } from './tool/toolviews/search-row.tsx'
 import { sourceCodeToolview } from './tool/toolviews/source-code-row.tsx'
 import { detailsToolview } from './tool/toolviews/details-row.tsx'
-import { todoToolview } from './tool/toolviews/todo-row.tsx'
 import { webToolview } from './tool/toolviews/web-row.tsx'
 
 /** Required services: Slots, live Session paths, and the Remote face carrying the Host home used for POSIX `~`. */
@@ -62,7 +61,6 @@ export function apply(ctx: ClientContext): void {
   ctx.plugin(searchToolview)
   ctx.plugin(sourceCodeToolview)
   ctx.plugin(webToolview)
-  ctx.plugin(todoToolview)
   ctx.plugin(detailsToolview)
   ctx.plugin(askQuestionToolview)
 }

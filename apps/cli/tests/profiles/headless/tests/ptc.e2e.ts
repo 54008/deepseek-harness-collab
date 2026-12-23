@@ -14,7 +14,7 @@ import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
 import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
@@ -30,8 +30,6 @@ import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
 import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
 import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
 import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
-import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
 
 /**
  * With-key PTC mode proof: a real model receives only `run_code`, composes two
@@ -359,28 +357,6 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
     expect(ctx.jobs.list()).toEqual([])
   }, 15_000)
 
-  it('uses runtime inspection results directly through PTC', async () => {
-    ctx = await typedPtcModeHarness(mode)
-    await ctx.plugin(CordisHostRunner)
-    await ctx.plugin(ToolCordis)
-    const agent = {
-      ctx,
-      id: brandString<SessionId>('ptc-cordis'),
-      session: await createLiveSession(ctx, { id: brandString<SessionId>('ptc-cordis'), meta: { cwd: process.cwd() } }),
-    } as Agent
-
-    const value = completion(await runCode(ctx, `
-      const listed = await tools.cordis_inspect({});
-      const provider = listed.providers.find(item => item.id === 'Tool');
-      const inspected = await tools.cordis_inspect({ query: {
-        platform: provider.platform, provider: provider.id, method: provider.methods[0].name,
-      } });
-      inspect(JSON.stringify({ provider: provider.id, names: inspected.data.tools.map(tool => tool.name) }));
-    `, testToolSignal, agent))
-
-    // Inspect lists the entries the Agent can call directly; a PTC root offers only its program entry.
-    expect(value).toEqual({ provider: 'Tool', names: ['run_code'] })
-  })
 })
 
 function waitForIdle(harness: Context, agent: Agent): Promise<void> {
@@ -411,17 +387,16 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a pr
     const events: readonly SessionEvent[] = agent.session.snapshotEvents()
 
     // The wire contract: every request this session made offered EXACTLY ONE
-    // tool — run_code (the logged header snapshots the assembled list).
+    // tool 鈥?run_code (the logged header snapshots the assembled list).
     const headers = events.filter(event => event.type === 'request/header')
     expect(headers.length).toBeGreaterThan(0)
     for (const header of headers) {
       expect(header.data.header.tools?.map(tool => tool.name)).toEqual([RUN_CODE_NAME])
     }
-    // The model actually went through run_code…
-    const calls = events.filter(event => event.type === 'tool/call')
+    // The model actually went through run_code鈥?    const calls = events.filter(event => event.type === 'tool/call')
     expect(calls.length).toBeGreaterThan(0)
     expect(calls.every(event => event.data.name === RUN_CODE_NAME)).toBe(true)
-    // …and the program's tool calls landed as dispatch events under it.
+    // 鈥nd the program's tool calls landed as dispatch events under it.
     const dispatches = events.filter(event => event.type === 'tool/ptc-dispatch')
     expect(dispatches.length).toBeGreaterThanOrEqual(2)
     expect(dispatches.every(event => event.data.name === 'bash')).toBe(true)

@@ -1,13 +1,14 @@
 /** Read-only remote configuration service; consumers decide whether and how to use its values. */
 import { Context, Service } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
+import { randomUUID } from 'node:crypto'
 import { requestConfiguration } from './request.ts'
 import { DomainCache } from './cache.ts'
 import { ConfigController } from './controller.ts'
 import { bridgeLogger, type ConfigLogger } from './logger.ts'
 import { Config } from './config.ts'
 import type { RemoteConfigSnapshot } from './protocol.ts'
+
+const LOCAL_ANONYMOUS_ID = randomUUID()
 
 export type { Config } from './config.ts'
 export type { Configuration, RemoteConfigSnapshot } from './protocol.ts'
@@ -37,8 +38,8 @@ export class RemoteConfig extends Service {
     ctx.effect(() => {
       this.controller = new ConfigController(config, new DomainCache(ctx.storageDomain), logger,
         (settings, signal) => requestConfiguration(settings, signal, {
-          anonymousId: getOrCreateAnonymousUserId,
-          userId: async () => (await ctx.get('deepseekAccount')?.getDeviceIdentity())?.userId,
+          anonymousId: () => LOCAL_ANONYMOUS_ID,
+          userId: async () => undefined,
         }))
       return () => this.controller.stop()
     })

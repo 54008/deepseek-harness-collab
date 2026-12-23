@@ -84,7 +84,7 @@
             {
               "id": "deepseek-v4-flash",
               "name": "DeepSeek-V4-Flash",
-              "description": "快速响应",
+              "description": "蹇€熷搷搴?,
               "reasoning": {
                 "efforts": [
                   {
@@ -106,7 +106,7 @@
             {
               "id": "deepseek-v4-pro",
               "name": "DeepSeek-V4-Pro",
-              "description": "复杂任务",
+              "description": "澶嶆潅浠诲姟",
               "reasoning": {
                 "efforts": [
                   {
@@ -189,22 +189,13 @@
     "value": [
       {
         "name": "compact",
-        "description": "fixture：压缩当前会话上下文"
+        "description": "fixture锛氬帇缂╁綋鍓嶄細璇濅笂涓嬫枃"
       },
       {
         "name": "echo",
-        "description": "fixture：回显参数",
+        "description": "fixture锛氬洖鏄惧弬鏁?,
         "input": {
           "hint": "text to echo"
-        }
-      },
-      {
-        "definitionId": "@deepseek-ai/dsh-command-goal",
-        "name": "goal",
-        "description": "Set or view the goal for a long-running task",
-        "input": {
-          "hint": "<objective>",
-          "attachments": true
         }
       },
       {
@@ -215,15 +206,6 @@
           "hint": "<preset>"
         }
       },
-      {
-        "definitionId": "@deepseek-ai/dsh-plan-mode",
-        "name": "plan",
-        "description": "Enter or leave plan mode",
-        "input": {
-          "hint": "[off|message]",
-          "attachments": true
-        }
-      }
     ]
   },
   "workspace": {
@@ -273,22 +255,22 @@
               "lastUsed": null,
               "next": null
             },
-            "title": "Fixture 历史会话",
+            "title": "Fixture 鍘嗗彶浼氳瘽",
             "todos": [
               {
-                "content": "梳理需求",
+                "content": "姊崇悊闇€姹?,
                 "status": "completed"
               },
               {
-                "content": "实现 fixture 样本",
+                "content": "瀹炵幇 fixture 鏍锋湰",
                 "status": "in_progress"
               },
               {
-                "content": "跑后台构建",
+                "content": "璺戝悗鍙版瀯寤?,
                 "status": "in_progress"
               },
               {
-                "content": "浏览器验收",
+                "content": "娴忚鍣ㄩ獙鏀?,
                 "status": "pending"
               }
             ],
@@ -500,7 +482,7 @@
       "agentId": "fx-alpha",
       "request": {
         "toolName": "dangerous_tool",
-        "reason": "fixture 常驻审批（可答：批准/拒绝后消失）"
+        "reason": "fixture 甯搁┗瀹℃壒锛堝彲绛旓細鎵瑰噯/鎷掔粷鍚庢秷澶憋級"
       }
     },
     {
@@ -512,53 +494,53 @@
         "questions": [
           {
             "id": "harness-profile",
-            "header": "偏好",
-            "question": "你现在更想招哪类 Agent/Harness 候选人？",
+            "header": "鍋忓ソ",
+            "question": "浣犵幇鍦ㄦ洿鎯虫嫑鍝被 Agent/Harness 鍊欓€変汉锛?,
             "options": [
               {
-                "label": "工程落地型 (Recommended)",
-                "description": "更看重能直接做 runtime、tool executor、sandbox、trace 和线上问题排查。"
+                "label": "宸ョ▼钀藉湴鍨?(Recommended)",
+                "description": "鏇寸湅閲嶈兘鐩存帴鍋?runtime銆乼ool executor銆乻andbox銆乼race 鍜岀嚎涓婇棶棰樻帓鏌ャ€?
               },
               {
-                "label": "研究潜力型",
-                "description": "更看重 Agent 理解、训练评测思路和长期成长空间。"
+                "label": "鐮旂┒娼滃姏鍨?,
+                "description": "鏇寸湅閲?Agent 鐞嗚В銆佽缁冭瘎娴嬫€濊矾鍜岄暱鏈熸垚闀跨┖闂淬€?
               },
               {
-                "label": "均衡型",
-                "description": "同时要求工程能力和 Agent 认知，但可能筛选门槛更高。"
+                "label": "鍧囪　鍨?,
+                "description": "鍚屾椂瑕佹眰宸ョ▼鑳藉姏鍜?Agent 璁ょ煡锛屼絾鍙兘绛涢€夐棬妲涙洿楂樸€?
               }
             ]
           },
           {
             "id": "work-mode",
-            "header": "方式",
-            "question": "你希望候选人优先展示哪种工作方式？",
+            "header": "鏂瑰紡",
+            "question": "浣犲笇鏈涘€欓€変汉浼樺厛灞曠ず鍝宸ヤ綔鏂瑰紡锛?,
             "options": [
               {
-                "label": "先做小型原型 (Recommended)",
-                "description": "用可运行结果尽快验证关键假设。"
+                "label": "鍏堝仛灏忓瀷鍘熷瀷 (Recommended)",
+                "description": "鐢ㄥ彲杩愯缁撴灉灏藉揩楠岃瘉鍏抽敭鍋囪銆?
               },
               {
-                "label": "先写完整设计",
-                "description": "先收敛边界、协议和风险，再开始实现。"
+                "label": "鍏堝啓瀹屾暣璁捐",
+                "description": "鍏堟敹鏁涜竟鐣屻€佸崗璁拰椋庨櫓锛屽啀寮€濮嬪疄鐜般€?
               }
             ]
           },
           {
             "id": "signals",
-            "header": "信号",
-            "question": "哪些面试信号最重要？",
-            "detail": "按当前招聘目标选择；跳过则视为不设偏好。",
+            "header": "淇″彿",
+            "question": "鍝簺闈㈣瘯淇″彿鏈€閲嶈锛?,
+            "detail": "鎸夊綋鍓嶆嫑鑱樼洰鏍囬€夋嫨锛涜烦杩囧垯瑙嗕负涓嶈鍋忓ソ銆?,
             "multiSelect": true,
             "options": [
               {
-                "label": "系统设计"
+                "label": "绯荤粺璁捐"
               },
               {
-                "label": "代码质量"
+                "label": "浠ｇ爜璐ㄩ噺"
               },
               {
-                "label": "Agent 产品判断"
+                "label": "Agent 浜у搧鍒ゆ柇"
               }
             ]
           }
@@ -599,7 +581,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 51：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 51锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -637,7 +619,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "回答 51：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 51锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -671,7 +653,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "回答 51：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 51锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -750,7 +732,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 52：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 52锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -788,11 +770,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "思考过程 52：这是一段可折叠的 reasoning 内容。"
+                  "text": "鎬濊€冭繃绋?52锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                 },
                 {
                   "type": "text",
-                  "text": "回答 52：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 52锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 },
                 {
                   "type": "tool-call",
@@ -832,7 +814,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "思考过程 52：这是一段可折叠的 reasoning 内容。"
+                    "text": "鎬濊€冭繃绋?52锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                   }
                 }
               },
@@ -853,7 +835,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "回答 52：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 52锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -990,7 +972,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "工具结果已消化（turn 52）。"
+                  "text": "宸ュ叿缁撴灉宸叉秷鍖栵紙turn 52锛夈€?
                 }
               ],
               "source": {
@@ -1024,7 +1006,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "工具结果已消化（turn 52）。"
+                    "text": "宸ュ叿缁撴灉宸叉秷鍖栵紙turn 52锛夈€?
                   }
                 }
               },
@@ -1103,7 +1085,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 53：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 53锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -1141,7 +1123,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "回答 53：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 53锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -1175,7 +1157,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "回答 53：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 53锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -1254,7 +1236,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 54：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 54锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -1292,7 +1274,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "回答 54：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 54锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -1326,7 +1308,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "回答 54：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 54锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -1405,7 +1387,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 55：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 55锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -1443,11 +1425,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "思考过程 55：这是一段可折叠的 reasoning 内容。"
+                  "text": "鎬濊€冭繃绋?55锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                 },
                 {
                   "type": "text",
-                  "text": "回答 55：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 55锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -1481,7 +1463,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "思考过程 55：这是一段可折叠的 reasoning 内容。"
+                    "text": "鎬濊€冭繃绋?55锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                   }
                 }
               },
@@ -1502,7 +1484,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "回答 55：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 55锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -1581,7 +1563,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 56：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 56锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -1619,7 +1601,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "回答 56：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 56锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -1653,7 +1635,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "回答 56：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 56锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -1732,7 +1714,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 57：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 57锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -1770,7 +1752,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "回答 57：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 57锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 },
                 {
                   "type": "tool-call",
@@ -1810,7 +1792,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "回答 57：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 57锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -1947,7 +1929,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "工具结果已消化（turn 57）。"
+                  "text": "宸ュ叿缁撴灉宸叉秷鍖栵紙turn 57锛夈€?
                 }
               ],
               "source": {
@@ -1981,7 +1963,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "工具结果已消化（turn 57）。"
+                    "text": "宸ュ叿缁撴灉宸叉秷鍖栵紙turn 57锛夈€?
                   }
                 }
               },
@@ -2060,7 +2042,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 58：fixture 历史消息，用于翻页与渲染验收。"
+                "text": "闂 58锛歠ixture 鍘嗗彶娑堟伅锛岀敤浜庣炕椤典笌娓叉煋楠屾敹銆?
               }
             ],
             "source": {
@@ -2082,7 +2064,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "[fixture] 上下文注入（turn 58）"
+                "text": "[fixture] 涓婁笅鏂囨敞鍏ワ紙turn 58锛?
               }
             ],
             "source": {
@@ -2121,11 +2103,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "思考过程 58：这是一段可折叠的 reasoning 内容。"
+                  "text": "鎬濊€冭繃绋?58锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                 },
                 {
                   "type": "text",
-                  "text": "回答 58：这是 fixture 生成的历史回复正文。"
+                  "text": "鍥炵瓟 58锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                 }
               ],
               "source": {
@@ -2159,7 +2141,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "思考过程 58：这是一段可折叠的 reasoning 内容。"
+                    "text": "鎬濊€冭繃绋?58锛氳繖鏄竴娈靛彲鎶樺彔鐨?reasoning 鍐呭銆?
                   }
                 }
               },
@@ -2180,7 +2162,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "回答 58：这是 fixture 生成的历史回复正文。"
+                    "text": "鍥炵瓟 58锛氳繖鏄?fixture 鐢熸垚鐨勫巻鍙插洖澶嶆鏂囥€?
                   }
                 }
               },
@@ -2259,7 +2241,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "用户字面量：# 不渲染 `code` [link](https://example.com)"
+                "text": "鐢ㄦ埛瀛楅潰閲忥細# 涓嶆覆鏌?`code` [link](https://example.com)"
               }
             ],
             "source": {
@@ -2410,7 +2392,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 60：bash 样本。"
+                "text": "闂 60锛歜ash 鏍锋湰銆?
               }
             ],
             "source": {
@@ -2450,7 +2432,7 @@
                   "type": "tool-call",
                   "id": "fx-call-60",
                   "name": "bash",
-                  "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
+                  "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture\"}"
                 }
               ],
               "source": {
@@ -2486,7 +2468,7 @@
                     "type": "tool-call",
                     "id": "fx-call-60",
                     "name": "bash",
-                    "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
+                    "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture\"}"
                   }
                 }
               },
@@ -2528,7 +2510,7 @@
             "step": 0,
             "callId": "fx-call-60",
             "name": "bash",
-            "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
+            "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture\"}"
           }
         }
       },
@@ -2609,7 +2591,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 61：write 样本。"
+                "text": "闂 61锛歸rite 鏍锋湰銆?
               }
             ],
             "source": {
@@ -2817,7 +2799,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 62：edit 样本。"
+                "text": "闂 62锛歟dit 鏍锋湰銆?
               }
             ],
             "source": {
@@ -2960,7 +2942,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已编辑"
+                  "text": "宸茬紪杈?
                 }
               ],
               "isError": false
@@ -3025,7 +3007,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 63：write 样本。"
+                "text": "闂 63锛歸rite 鏍锋湰銆?
               }
             ],
             "source": {
@@ -3168,7 +3150,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已写入"
+                  "text": "宸插啓鍏?
                 }
               ],
               "isError": false
@@ -3233,7 +3215,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 64：edit 样本。"
+                "text": "闂 64锛歟dit 鏍锋湰銆?
               }
             ],
             "source": {
@@ -3376,7 +3358,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已编辑"
+                  "text": "宸茬紪杈?
                 }
               ],
               "isError": false
@@ -3446,7 +3428,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 65：run_code 样本。"
+                "text": "闂 65锛歳un_code 鏍锋湰銆?
               }
             ],
             "source": {
@@ -3770,7 +3752,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 66：bash 样本。"
+                "text": "闂 66锛歜ash 鏍锋湰銆?
               }
             ],
             "source": {
@@ -3810,7 +3792,7 @@
                   "type": "tool-call",
                   "id": "fx-call-66",
                   "name": "bash",
-                  "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+                  "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
                 }
               ],
               "source": {
@@ -3846,7 +3828,7 @@
                     "type": "tool-call",
                     "id": "fx-call-66",
                     "name": "bash",
-                    "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+                    "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
                   }
                 }
               },
@@ -3888,7 +3870,7 @@
             "step": 0,
             "callId": "fx-call-66",
             "name": "bash",
-            "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+            "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 缁堢鏍锋湰\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
           }
         }
       },
@@ -3913,7 +3895,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "\u001b[1mRunning 4 checks\u001b[0m\n\u001b[32m✓\u001b[0m typecheck                                          1.82s\n\u001b[32m✓\u001b[0m lint                                               0.94s\n\u001b[32m✓\u001b[0m duplication                                        2.10s\n\u001b[31m✗\u001b[0m unit                                               8.41s\n\n\u001b[90mpackages/client/ui-primitives/tests/terminal-block.client.spec.tsx\u001b[0m\n  \u001b[31mFAIL\u001b[0m caps output at the configured line budget\n    expected 16 lines, received 24\n\nNAME                        LINES    BRANCHES    FUNCTIONS    UNCOVERED\nTerminalBlock.tsx           100%     100%        100%         -\nansi.ts                     100%     100%        100%         -\nclipboard.ts                100%     100%        100%         -\nCodeBlock.tsx               98.4%    96.2%       100%         41-43\nhighlight.ts                100%     100%        100%         -\nPill.tsx                    100%     100%        100%         -\nStateDot.tsx                100%     100%        100%         -\nmarkdown/Markdown.tsx       100%     100%        100%         -\n\n\u001b[31m1 of 4 checks failed\u001b[0m\n[exit code: 1]"
+                  "text": "\u001b[1mRunning 4 checks\u001b[0m\n\u001b[32m鉁揬u001b[0m typecheck                                          1.82s\n\u001b[32m鉁揬u001b[0m lint                                               0.94s\n\u001b[32m鉁揬u001b[0m duplication                                        2.10s\n\u001b[31m鉁梊u001b[0m unit                                               8.41s\n\n\u001b[90mpackages/client/ui-primitives/tests/terminal-block.client.spec.tsx\u001b[0m\n  \u001b[31mFAIL\u001b[0m caps output at the configured line budget\n    expected 16 lines, received 24\n\nNAME                        LINES    BRANCHES    FUNCTIONS    UNCOVERED\nTerminalBlock.tsx           100%     100%        100%         -\nansi.ts                     100%     100%        100%         -\nclipboard.ts                100%     100%        100%         -\nCodeBlock.tsx               98.4%    96.2%       100%         41-43\nhighlight.ts                100%     100%        100%         -\nPill.tsx                    100%     100%        100%         -\nStateDot.tsx                100%     100%        100%         -\nmarkdown/Markdown.tsx       100%     100%        100%         -\n\n\u001b[31m1 of 4 checks failed\u001b[0m\n[exit code: 1]"
                 }
               ],
               "isError": false
@@ -3969,7 +3951,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 67：grep 样本。"
+                "text": "闂 67锛歡rep 鏍锋湰銆?
               }
             ],
             "source": {
@@ -4226,7 +4208,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 68：glob 样本。"
+                "text": "闂 68锛歡lob 鏍锋湰銆?
               }
             ],
             "source": {
@@ -4437,7 +4419,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 69：read 样本。"
+                "text": "闂 69锛歳ead 鏍锋湰銆?
               }
             ],
             "source": {
@@ -4688,7 +4670,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 70：web_search 样本。"
+                "text": "闂 70锛歸eb_search 鏍锋湰銆?
               }
             ],
             "source": {
@@ -4841,7 +4823,7 @@
               "sources": [
                 {
                   "url": "https://github.com/deepseek-ai/deepseek-harness",
-                  "title": "DeepSeek Harness — plugin-based agent harness",
+                  "title": "DeepSeek Harness 鈥?plugin-based agent harness",
                   "snippet": "Everything is a plugin: session, tools, agent-loop, and LLM adapters all mount on the same Cordis context.",
                   "publishedAt": "2026-07-01"
                 },
@@ -4908,7 +4890,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 71：web_fetch 样本。"
+                "text": "闂 71锛歸eb_fetch 鏍锋湰銆?
               }
             ],
             "source": {
@@ -5112,7 +5094,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 72：请完整列出全部一百条条目。"
+                "text": "闂 72锛氳瀹屾暣鍒楀嚭鍏ㄩ儴涓€鐧炬潯鏉＄洰銆?
               }
             ],
             "source": {
@@ -5150,7 +5132,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "条目 1：第一条。条目 2：第二条。条目 3：这一条写到一半被"
+                  "text": "鏉＄洰 1锛氱涓€鏉°€傛潯鐩?2锛氱浜屾潯銆傛潯鐩?3锛氳繖涓€鏉″啓鍒颁竴鍗婅"
                 }
               ],
               "source": {
@@ -5184,7 +5166,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "条目 1：第一条。条目 2：第二条。条目 3：这一条写到一半被"
+                    "text": "鏉＄洰 1锛氱涓€鏉°€傛潯鐩?2锛氱浜屾潯銆傛潯鐩?3锛氳繖涓€鏉″啓鍒颁竴鍗婅"
                   }
                 }
               },
@@ -5274,7 +5256,7 @@
               },
               {
                 "type": "text",
-                "text": "历史用户图片"
+                "text": "鍘嗗彶鐢ㄦ埛鍥剧墖"
               }
             ],
             "source": {
@@ -5312,7 +5294,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "结构化模型图片："
+                  "text": "缁撴瀯鍖栨ā鍨嬪浘鐗囷細"
                 },
                 {
                   "type": "image",
@@ -5357,7 +5339,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "结构化模型图片："
+                    "text": "缁撴瀯鍖栨ā鍨嬪浘鐗囷細"
                   }
                 }
               },
@@ -5464,7 +5446,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 74：todo_write 样本。"
+                "text": "闂 74锛歵odo_write 鏍锋湰銆?
               }
             ],
             "source": {
@@ -5504,7 +5486,7 @@
                   "type": "tool-call",
                   "id": "fx-call-74",
                   "name": "todo_write",
-                  "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
+                  "arguments": "{\"todos\":[{\"content\":\"姊崇悊闇€姹俓",\"status\":\"completed\"},{\"content\":\"瀹炵幇 fixture 鏍锋湰\",\"status\":\"in_progress\"},{\"content\":\"璺戝悗鍙版瀯寤篭",\"status\":\"in_progress\"},{\"content\":\"娴忚鍣ㄩ獙鏀禱",\"status\":\"pending\"}]}"
                 }
               ],
               "source": {
@@ -5540,7 +5522,7 @@
                     "type": "tool-call",
                     "id": "fx-call-74",
                     "name": "todo_write",
-                    "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
+                    "arguments": "{\"todos\":[{\"content\":\"姊崇悊闇€姹俓",\"status\":\"completed\"},{\"content\":\"瀹炵幇 fixture 鏍锋湰\",\"status\":\"in_progress\"},{\"content\":\"璺戝悗鍙版瀯寤篭",\"status\":\"in_progress\"},{\"content\":\"娴忚鍣ㄩ獙鏀禱",\"status\":\"pending\"}]}"
                   }
                 }
               },
@@ -5582,7 +5564,7 @@
             "step": 0,
             "callId": "fx-call-74",
             "name": "todo_write",
-            "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
+            "arguments": "{\"todos\":[{\"content\":\"姊崇悊闇€姹俓",\"status\":\"completed\"},{\"content\":\"瀹炵幇 fixture 鏍锋湰\",\"status\":\"in_progress\"},{\"content\":\"璺戝悗鍙版瀯寤篭",\"status\":\"in_progress\"},{\"content\":\"娴忚鍣ㄩ獙鏀禱",\"status\":\"pending\"}]}"
           }
         }
       },
@@ -5594,19 +5576,19 @@
           "data": {
             "todos": [
               {
-                "content": "梳理需求",
+                "content": "姊崇悊闇€姹?,
                 "status": "completed"
               },
               {
-                "content": "实现 fixture 样本",
+                "content": "瀹炵幇 fixture 鏍锋湰",
                 "status": "in_progress"
               },
               {
-                "content": "跑后台构建",
+                "content": "璺戝悗鍙版瀯寤?,
                 "status": "in_progress"
               },
               {
-                "content": "浏览器验收",
+                "content": "娴忚鍣ㄩ獙鏀?,
                 "status": "pending"
               }
             ]
@@ -5678,22 +5660,22 @@
           "lastUsed": null,
           "next": null
         },
-        "title": "Fixture 历史会话",
+        "title": "Fixture 鍘嗗彶浼氳瘽",
         "todos": [
           {
-            "content": "梳理需求",
+            "content": "姊崇悊闇€姹?,
             "status": "completed"
           },
           {
-            "content": "实现 fixture 样本",
+            "content": "瀹炵幇 fixture 鏍锋湰",
             "status": "in_progress"
           },
           {
-            "content": "跑后台构建",
+            "content": "璺戝悗鍙版瀯寤?,
             "status": "in_progress"
           },
           {
-            "content": "浏览器验收",
+            "content": "娴忚鍣ㄩ獙鏀?,
             "status": "pending"
           }
         ],

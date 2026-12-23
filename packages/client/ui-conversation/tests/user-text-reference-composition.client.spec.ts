@@ -6,9 +6,8 @@ import { UserTextRegistry } from '../src/client/conversation/user-text-registry.
 import { sessionReferenceRule } from '../src/client/user-text/session-reference-rule.ts'
 import { fileReferenceRule, folderReferenceRule } from '../../ui-reference/src/client/user-text-rules.ts'
 import { skillReferenceRule } from '../../ui-skill/src/client/user-text-rules.ts'
-import { goalCommandReferenceRule } from '../../ui-goal/src/client/user-text-rules.ts'
 
-const RULES = [sessionReferenceRule, fileReferenceRule, folderReferenceRule, skillReferenceRule, goalCommandReferenceRule]
+const RULES = [sessionReferenceRule, fileReferenceRule, folderReferenceRule, skillReferenceRule]
 
 function setup() {
   const ctx = new Context()
@@ -77,7 +76,7 @@ describe('original-text reference competition', () => {
     ])
   })
 
-  it('queries only Skill after its Facts update, reusing file, folder, Session and command searches', () => {
+  it('queries only Skill after its Facts update, reusing file, folder, Session searches', () => {
     const { evaluate, matches, registry } = setup()
     const text = '/review @"docs /review notes.md"'
     const before = evaluate({ text, facts: {} })
@@ -102,7 +101,7 @@ describe('original-text reference competition', () => {
     const factsList: readonly Partial<UserTextFacts>[] = [
       {}, { sessionLabels: ['会话一', 'types'] }, { skillNames: ['review', 'plan'] },
       { sessionLabels: ['会话一', 'types'], skillNames: ['review', 'plan'] },
-      { sessionLabels: ['多词 /review', '会话一'], skillNames: ['review'], commands: [{ start: 0, end: 7, name: 'review' }] },
+      { sessionLabels: ['多词 /review', '会话一'], skillNames: ['review'] },
       {},
     ]
     for (const text of texts) for (const facts of factsList) {

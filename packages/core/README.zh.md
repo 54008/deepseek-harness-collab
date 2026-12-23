@@ -1,4 +1,4 @@
----
+﻿---
 description: "core 分组地图：构成产品 API 主干的会话日志、系统提示词组装、工具注册表、agent（智能体）词汇与默认循环。"
 kind: "package-group"
 ---
@@ -51,7 +51,6 @@ kind: "package-group"
 - [作用域注册子系统](../../docs/subsystems/scope.zh.md)——这些注册表所依赖的作用域层原语。
 - [架构](../../docs/architecture.zh.md)——轮次流与新行为归属。
 - [基础组合包](../bundle/base/README.zh.md)——默认产品组合。
-- [SDK 最小组合包](../bundle/sdk-minimal/README.zh.md)——完整、独立且功能集经过刻意精简的组合。
 
 -----
 

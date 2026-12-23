@@ -73,9 +73,9 @@ export type DeepSeekSessionLogWireEvent = {
 /** Host facts the sending installation reports on its requests. */
 export interface DeepSeekSessionLogWireEnvironment {
   /** Launching application version, the same value the request's `User-Agent` carries. */
-  readonly appVersion: string
+  readonly appVersion?: string
   /** `macos`, `windows`, or the raw Node platform name. */
-  readonly osName: string
+  readonly osName?: string
   /** Windows `major.minor.build.UBR` (fallback `win32 <release>`) or `<platform> <release>`; omitted if unavailable. */
   readonly osVersion?: string
   /** Windows `major.minor.build.UBR` or macOS product version; omitted if unavailable or unsupported. */
@@ -85,7 +85,7 @@ export interface DeepSeekSessionLogWireEnvironment {
   /** Native system architecture, independent of process emulation; omitted where no system source reports it. */
   readonly osArch?: string
   /** Architecture of the running binary. */
-  readonly appArch: string
+  readonly appArch?: string
   /** Actual shell implementation behind the executor executable. */
   readonly shellImpl?: 'gnu-bash' | 'zsh' | 'dash' | 'busybox-ash' | 'fish' | 'mksh' | 'pwsh-5' | 'pwsh-6' | 'pwsh-7' | 'other'
   /** Version reported by that shell executable. */

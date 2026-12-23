@@ -38,21 +38,9 @@
 # `dsh.client` rows are the browser roster the modules node half scans into
 # window.__DSH_BOOT__; the modules row is simultaneously a host row.
 - insert:
-    - id: desktop-product-telemetry
-      name: '@deepseek-ai/dsh-host-product-telemetry-otel'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop' && (ctx.get('profileContext')?.name !== 'web' || !ctx.get('profileContext')?.runtimeVersion)"
-      config:
-        scheduledDelayMillis: 30000
-        timeoutMillis: 15000
-        exportTimeoutMillis: 20000
-        shutdownTimeoutMillis: 2000
-        serviceName: !!js "ctx.get('profileContext')?.name === 'web' ? 'deepseek-harness-web' : 'deepseek-harness-desktop'"
-        serviceVersion: !!js "ctx.get('profileContext')?.name === 'web' ? ctx.get('profileContext').runtimeVersion : process.env.DSH_CLIENT_VERSION"
-        endpoint: !!js process.env.DSH_PRODUCT_ANALYTICS_OTLP_URL
-
     - id: product-analytics
       name: '@deepseek-ai/dsh-client-product-analytics'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop' && (ctx.get('profileContext')?.name !== 'web' || !ctx.get('profileContext')?.runtimeVersion)"
+      disabled: !!js "ctx.get('profileContext')?.name !== 'web' || !ctx.get('profileContext')?.runtimeVersion"
       config:
         enabled: true
         appVersion: !!js "ctx.get('profileContext')?.name === 'web' ? ctx.get('profileContext').runtimeVersion : process.env.DSH_CLIENT_VERSION"
@@ -63,12 +51,6 @@
     - id: subagent-model-selection-settings
       name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
 
-    - id: message-feedback
-      name: '@deepseek-ai/dsh-message-feedback'
-      config:
-        maxNoteBytes: 8192
-
-    # Browser Session export: `/export` command plus the shared download dialog.
     - id: session-log-download
       name: '@deepseek-ai/dsh-session-log-export'
 
@@ -91,9 +73,6 @@
 
     # Renderer shared-texture bridge: the Client half provides ctx.sharedTexture where
     # Desktop's product preload exposes textures; other documents get no service.
-    - id: shared-texture
-      name: '@deepseek-ai/dsh-shared-texture'
-
     - id: workspace
       name: '@deepseek-ai/dsh-workspace'
 
@@ -155,12 +134,6 @@
 
     # Configuration-surface reads and writes over Typert Remote. Each method
     # reports an actionable error when its settings-domain provider is absent.
-    - id: ui-settings-account
-      name: '@deepseek-ai/dsh-client-ui-settings-account'
-
-    - id: ui-account-notifications
-      name: '@deepseek-ai/dsh-client-ui-account-notifications'
-
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
 
@@ -183,11 +156,6 @@
 
     # Inspection registry plus the process-global Host inspect providers that
     # every preset's `tool-cordis` row reads.
-    - id: cordis-host-runner
-      name: '@deepseek-ai/dsh-cordis-host-runner'
-
-    # Ordinary provider for the parsed Web flags. Its plugin-level injection
-    # waits for cmdlineArgs; no launcher metadata or special row kind is needed.
     - id: web-startup
       name: '@deepseek-ai/dsh-web-app/startup'
 
@@ -281,9 +249,6 @@
 
     - id: api-remotes
       name: '@deepseek-ai/dsh-api-remotes'
-
-    - id: cordis-client-runner
-      name: '@deepseek-ai/dsh-cordis-client-runner'
 
     - id: ui-theme
       name: '@deepseek-ai/dsh-client-ui-theme'
@@ -435,9 +400,6 @@
     - id: ui-tool
       name: '@deepseek-ai/dsh-client-ui-tool'
 
-    - id: ui-cordis
-      name: '@deepseek-ai/dsh-client-ui-cordis'
-
     - id: deliverable-file-references
       name: '@deepseek-ai/dsh-deliverable-file-references'
 
@@ -459,16 +421,6 @@
       name: '@deepseek-ai/dsh-action-cards'
     - id: client-ui-action-cards
       name: '@deepseek-ai/dsh-client-ui-action-cards'
-    - id: creation-recommendations
-      name: '@deepseek-ai/dsh-creation-recommendations'
-    - id: client-ui-creation-recommendations
-      name: '@deepseek-ai/dsh-client-ui-creation-recommendations'
-    - id: plugin-recommendations
-      name: '@deepseek-ai/dsh-plugin-recommendations'
-    - id: client-ui-plugin-recommendations
-      name: '@deepseek-ai/dsh-client-ui-plugin-recommendations'
-
-
     - id: ui-workspace
       name: '@deepseek-ai/dsh-client-ui-workspace'
 
@@ -521,16 +473,6 @@
       name: '@deepseek-ai/dsh-client-ui-session-panel'
 
     # Goal surface: GoalBar in the input dock over the goal session projection.
-    - id: ui-goal
-      name: '@deepseek-ai/dsh-client-ui-goal'
-
-    # The feedback surface: Like/Dislike in the assistant-message action
-    # strip, the feedback dialog behind Dislike and /feedback with its
-    # acknowledgement toast, over the messageFeedback and sessionFeedback Remotes.
-    - id: ui-message-feedback
-      name: '@deepseek-ai/dsh-client-ui-message-feedback'
-
-    # Model selection: the /model popupSelect + composer seat over session.models.
     - id: ui-model-selection
       name: '@deepseek-ai/dsh-client-ui-model-selection'
 
@@ -554,14 +496,6 @@
     # settings row that opens the import dialog. An archive is staged in the
     # cache directory while it is imported; a patch that replaces this config
     # restates the directory, or archives go to the system temporary directory.
-    - id: deepseek-chat-import
-      name: '@deepseek-ai/dsh-deepseek-chat-import'
-      config:
-        stagingDirectory: !!js dshHomePath('cache', 'deepseek-chat-import')
-
-    # The official settings pages: one companion package per host-plane
-    # namespace, each registering its page into the Plugins page while the
-    # Host serves the namespace.
     - id: ui-settings-shell
       name: '@deepseek-ai/dsh-client-ui-settings-shell'
 
@@ -575,9 +509,6 @@
       name: '@deepseek-ai/dsh-client-ui-settings-web-search'
 
     # Plan control: the composer plan seat over the plan projection + /plan channel.
-    - id: ui-plan
-      name: '@deepseek-ai/dsh-client-ui-plan'
-
     - id: ui-user-questions
       name: '@deepseek-ai/dsh-client-ui-user-questions'
 

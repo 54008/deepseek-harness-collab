@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 import {
-  CONNECTOR_BUNDLES, EXPERIMENTAL_BUNDLES, HIDDEN_BUNDLES, MORE_BUNDLES, OFFICIAL_CONNECTOR_CATALOG,
+  CONNECTOR_BUNDLES, HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG,
   OFFICIAL_ON_DEMAND_CATALOG, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES, PROFILE_TEMPLATES, STANDALONE_PROFILE_BUNDLES,
 } from '../src/index.ts'
 
@@ -27,28 +27,12 @@ describe('Official catalogs', () => {
   })
 })
 
-describe('Optional Office bundle', () => {
-  it('ships disabled by default and appears in More with the Experimental badge', () => {
-    const office = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
-    expect(OPTIONAL_BUNDLES).toContain(office)
-    expect(MORE_BUNDLES).toContain(office)
-    expect(EXPERIMENTAL_BUNDLES.has(office)).toBe(true)
-    expect(HIDDEN_BUNDLES.has(office)).toBe(false)
-    for (const template of Object.values(PROFILE_TEMPLATES)) {
-      expect(template.bundles).not.toContain(office)
-    }
-  })
-})
-
 describe('Shipped profile templates', () => {
-  it('stack each mode bundle on base except standalone MCP and minimal SDK trees, and the preset roster on the SDK app', () => {
+  it('stacks each shipped mode bundle on the base except standalone MCP trees', () => {
     expect(PROFILE_TEMPLATES).toEqual({
       acp: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
       web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
       headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-      sdk: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-      'sdk-preset': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app', '@deepseek-ai/dsh-sdk-preset'] },
-      'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
       'cua-mcp': { bundles: ['@deepseek-ai/dsh-cua-mcp'] },
       'collab-mcp': { bundles: ['@deepseek-ai/dsh-agent-collab-mcp'] },
     })

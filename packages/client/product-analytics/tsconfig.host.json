@@ -20,16 +20,7 @@
       "path": "../../typert/protocol"
     },
     {
-      "path": "../../host/product-telemetry-otel"
-    },
-    {
-      "path": "../../telemetry/host-environment"
-    },
-    {
       "path": "../../credentials/credentials"
-    },
-    {
-      "path": "../../account/deepseek-account"
     },
     {
       "path": "../../host/webserver/tsconfig.host.json"

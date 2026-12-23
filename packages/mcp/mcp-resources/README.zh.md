@@ -1,4 +1,4 @@
----
+﻿---
 description: "通过共享工具、显式服务器选择和 agent 作用域访问，按需发现与读取 MCP 资源。"
 kind: "package-reference"
 ---
@@ -47,7 +47,7 @@ kind: "package-reference"
 <details>
 <summary>实现内部细节——点击展开</summary>
 
-[base](../../bundle/base/README.zh.md) 与独立的 [sdk-minimal](../../bundle/sdk-minimal/README.zh.md) bundle 分别拥有以下配置行：
+base bundle 拥有以下配置行：
 
 ```yaml
 - id: mcp-resources

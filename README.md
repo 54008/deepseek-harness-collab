@@ -1,44 +1,51 @@
 # DeepSeek Harness LAN Collaboration
 
-This repository provides a private MCP connection between two computers.
+This repository is a focused LAN collaboration distribution built from DeepSeek Harness. A runs the model and keeps its local tools. B runs a Windows Harness host and exposes the native Harness tools to A through a Streamable HTTP MCP room.
 
-- **A** runs the model and keeps its local tools.
-- **B** runs a Windows LAN room and exposes the native DeepSeek Harness tools through Streamable HTTP.
+The collaboration layer dispatches calls into the original Harness services. It does not replace the file, shell, job, search, permission, or persistent shell implementations.
 
-The room keeps the existing Harness tool implementations. PowerShell, file operations, search, background jobs, persistent terminals, Office tools, LSP, subagents, teams, schedules, and optional Computer Use remain native services.
+## Native capabilities on B
 
-## Download
-
-[Windows x64 preview release](https://github.com/54008/deepseek-harness-collab/releases/latest)
+- `read`, `write`, `edit`, `apply_patch`, and image reading
+- `glob` and `grep` through the packaged ripgrep helper
+- `pwsh` and `pwsh_persistent` on Windows
+- `bash` and `bash_persistent` on POSIX hosts
+- jobs, job output, and job cancellation
+- permissions, user questions, LSP, Office skills, web search, subagents, teams, and schedules when their profile dependencies are enabled
 
 ## Quick start
 
-1. Download `dsh-collab-host-windows-x64.zip` on B and extract the complete archive.
-2. Start `dsh-collab-host.exe`, choose the workspace, permission mode, and room code in the startup menu, then choose `Start room`.
-3. Configure A with the Streamable HTTP URL and `Authorization: Bearer <room-code>`.
-4. Ask the model to run `mcp__collab__pwsh` with `Get-Location` to verify the B workspace.
+1. Download the [Windows x64 release](https://github.com/54008/deepseek-harness-collab/releases/latest) and extract the complete archive on B.
+2. Start `dsh-collab-host.exe`. Use the arrow keys to select a row and press `Enter`.
+3. Select the workspace, permission mode, and room code. The workspace must be outside the extracted program directory.
+4. Choose **Start room**. B prints the MCP URL and room code.
+5. Configure A with the Streamable HTTP URL and this header.
 
-The menu remains available after startup. The workspace is locked, while the room code and permission mode can be changed. Saving the settings restarts the host, so A must reconnect.
+```text
+Authorization: Bearer <room-code>
+```
 
-The full setup is in [the installation guide](docs/installation.md). The Chinese guide is [中文接入说明](docs/installation.zh.md).
+The menu remains available after startup. The workspace is locked for the running session. The room code and permission mode can be changed, then saved with a host restart.
+
+The full procedure is in [docs/installation.md](docs/installation.md). Chinese instructions are in [docs/installation.zh.md](docs/installation.zh.md).
+
+## Build
+
+```powershell
+pnpm install
+pnpm typecheck
+pnpm run build:lib
+pnpm run build:lan-host-exe -- --compress GZip
+node scripts/check-lan-mcp.mjs .\dist-exe\dsh-collab-host.exe
+```
+
+The build keeps the original Harness package boundaries and native tool implementations. The removed desktop shell, SDK server, connector, goal, plan, todo, telemetry, and unrelated experimental modules are no longer part of this collaboration distribution.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md)
-- [Native tool list](docs/tools.md)
+- [Native tools](docs/tools.md)
 - [Configuration](docs/configuration.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Security](docs/security.md)
-- [中文文档](README.zh.md)
-
-## Build and verify
-
-```powershell
-pnpm install
-pnpm run build:lan-host-exe -- --compress GZip
-node scripts/check-lan-mcp.mjs
-```
-
-The Windows host needs the SDKs and compilers required by the project it builds. Ordinary commands, file operations, and Office conversion do not require a B-side model API key.
-
-Use the room only on a trusted private network. The current transport uses plain HTTP and a Bearer room code.
+- [中文说明](README.zh.md)

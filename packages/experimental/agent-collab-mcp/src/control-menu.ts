@@ -1,7 +1,6 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { writeFileSync } from 'node:fs'
-import { networkInterfaces } from 'node:os'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { networkInterfaces } from 'node:os'
 import { createInterface, emitKeypressEvents, type Key } from 'node:readline'
 
 /** Permission modes accepted by the Windows LAN room. */
@@ -29,9 +28,9 @@ const permissions: readonly HostMenuPermissionMode[] = ['read-only', 'workspace-
 
 function privateAddress(): string {
   const entries = Object.entries(networkInterfaces()).flatMap(([name, values]) => (values ?? []).map(entry => ({ name, entry })))
-  const address = entries.find(({ name, entry }) => !entry.internal && entry.family === 'IPv4'
+  const address = entries.find(({ name, entry }) => entry.family === 'IPv4' && !entry.internal
     && /^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[0-1])\.)/.test(entry.address)
-    && !/(?:vmware|vmnet|virtualbox|vbox|hyper-v|vEthernet|wsl|docker|container|loopback|tap|tun)/i.test(name))?.entry.address
+    && !/(?:vmware|vmnet|virtualbox|vbox|hyper-v|vEthernet|wsl|docker|container|loopback|tap|tun)/iu.test(name))?.entry.address
   return address ?? '127.0.0.1'
 }
 
@@ -50,7 +49,7 @@ function chooseFolder(initial: string): string | undefined {
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms',
     '$dialog = New-Object System.Windows.Forms.FolderBrowserDialog',
-    '$dialog.Description = "选择 B 端工作目录"',
+    '$dialog.Description = "Select the B workspace"',
     '$dialog.ShowNewFolderButton = $true',
     `$dialog.SelectedPath = ${JSON.stringify(initial)}`,
     'if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::WriteLine($dialog.SelectedPath) }',
@@ -75,7 +74,7 @@ function readRoomConfig(path: string): Record<string, unknown> {
   }
 }
 
-/** Persist settings selected in the B-side menu while preserving unknown fields. */
+/** Persist settings selected by the B-side menu while preserving unknown fields. */
 export function saveHostMenuConfig(path: string, state: HostMenuState): void {
   const config = readRoomConfig(path)
   config.DSH_COLLAB_ROOM_CODE = state.configuredRoomCode
@@ -84,6 +83,9 @@ export function saveHostMenuConfig(path: string, state: HostMenuState): void {
   writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
 }
 
+type MenuRowId = 'roomCode' | 'url' | 'cwd' | 'permission' | 'port' | 'apply' | 'exit'
+interface MenuRow { readonly id: MenuRowId; readonly label: string; readonly value: string; readonly enabled: boolean }
+
 /** Keyboard menu used before startup and by the running B-side console. */
 export class HostControlMenu {
   private state: HostMenuState
@@ -91,7 +93,13 @@ export class HostControlMenu {
   private active = false
   private paused = false
   private handling = false
-  private readonly onKeypress = (input: string, key: Key): void => { void this.handleKeypress(input, key) }
+  private attached = false
+  private readonly onKeypress = (input: string, key: Key): void => {
+    void this.handleKeypress(input, key).catch((error) => {
+      process.stderr.write(`Menu error: ${error instanceof Error ? error.message : String(error)}\n`)
+      this.render()
+    })
+  }
   private finish: ((state: HostMenuState | undefined) => void) | undefined
 
   constructor(initial: HostMenuState, private readonly options: HostMenuOptions) {
@@ -129,85 +137,81 @@ export class HostControlMenu {
   }
 
   private attachInput(): void {
-    if (!process.stdin.isTTY || process.stdin.listenerCount('keypress') > 0) return
+    if (!process.stdin.isTTY || this.attached) return
     process.stdin.setRawMode(true)
     process.stdin.resume()
     process.stdin.on('keypress', this.onKeypress)
+    this.attached = true
   }
 
   private detachInput(): void {
+    if (!this.attached) return
     process.stdin.off('keypress', this.onKeypress)
     if (process.stdin.isTTY) process.stdin.setRawMode(false)
+    this.attached = false
   }
 
-  private rows(): readonly { id: 'roomCode' | 'url' | 'cwd' | 'permission' | 'port' | 'apply' | 'exit'; label: string; value: string; enabled: boolean }[] {
+  private rows(): readonly MenuRow[] {
     return [
-      { id: 'roomCode', label: '房间码', value: this.state.configuredRoomCode || `${this.state.roomCode}（本次启动随机）`, enabled: true },
+      { id: 'roomCode', label: '\u623f\u95f4\u7801', value: this.state.configuredRoomCode || `${this.state.roomCode} (\u672c\u6b21\u542f\u52a8\u968f\u673a)`, enabled: true },
       { id: 'url', label: 'MCP URL', value: this.state.roomUrl, enabled: false },
-      { id: 'cwd', label: '工作目录', value: this.state.cwd, enabled: !this.state.workspaceLocked },
-      { id: 'permission', label: '权限模式', value: this.state.permissionMode, enabled: true },
-      { id: 'port', label: '端口', value: String(this.state.port), enabled: false },
-      { id: 'apply', label: this.options.running ? '保存设置并重启房主' : '启动房间', value: '', enabled: true },
-      { id: 'exit', label: this.options.running ? '停止房主' : '退出', value: '', enabled: true },
+      { id: 'cwd', label: '\u5de5\u4f5c\u76ee\u5f55', value: this.state.cwd, enabled: !this.state.workspaceLocked },
+      { id: 'permission', label: '\u6743\u9650\u6a21\u5f0f', value: this.state.permissionMode, enabled: true },
+      { id: 'port', label: '\u7aef\u53e3', value: String(this.state.port), enabled: false },
+      { id: 'apply', label: this.options.running ? '\u4fdd\u5b58\u8bbe\u7f6e\u5e76\u91cd\u542f\u623f\u4e3b' : '\u542f\u52a8\u623f\u95f4', value: '', enabled: true },
+      { id: 'exit', label: this.options.running ? '\u505c\u6b62\u623f\u4e3b' : '\u9000\u51fa', value: '', enabled: true },
     ]
   }
 
   private render(): void {
     if (!this.active || this.paused) return
-    const rows = this.rows()
     const lines = [
       '\u001b[2J\u001b[H',
-      '┌──────────────────────────────────────────────────────────────┐',
-      '│              DeepSeek Harness 局域网房主控制台               │',
-      '└──────────────────────────────────────────────────────────────┘',
-      this.options.running ? '状态：房间已运行。工作目录已锁定。' : '状态：启动前设置。选择“启动房间”后开始监听。',
+      '+------------------------------------------------------------+',
+      '| DeepSeek Harness LAN room                                 |',
+      '+------------------------------------------------------------+',
+      this.options.running ? '| \u72b6\u6001\uff1a\u623f\u95f4\u5df2\u8fd0\u884c\uff0c\u5de5\u4f5c\u76ee\u5f55\u5df2\u9501\u5b9a                     |' : '| \u72b6\u6001\uff1a\u542f\u52a8\u524d\u8bbe\u7f6e\uff0c\u9009\u62e9\u542f\u52a8\u623f\u95f4\u540e\u5f00\u59cb\u76d1\u542c             |',
       '',
     ]
-    rows.forEach((row, index) => {
-      const marker = index === this.selected ? '❯' : ' '
-      const lock = row.enabled ? ' ' : '🔒'
-      lines.push(`${marker} ${lock} ${row.label.padEnd(14, ' ')} ${row.value}`)
+    this.rows().forEach((row, index) => {
+      const marker = index === this.selected ? '>' : ' '
+      const lock = row.enabled ? ' ' : '[locked]'
+      lines.push(`${marker} ${lock.padEnd(8, ' ')} ${row.label.padEnd(16, ' ')} ${row.value}`)
     })
-    lines.push('', '↑↓ 选择    Enter 编辑或执行    ←→/Tab 切换权限    Esc/Q 退出')
-    if (this.options.running) lines.push('修改房间码或权限后，选择“保存设置并重启房主”使其生效。')
+    lines.push('', 'Up/Down \u9009\u62e9  Enter \u7f16\u8f91/\u6267\u884c  Left/Right/Tab \u5207\u6362\u6743\u9650  Esc/Q \u9000\u51fa')
+    if (this.options.running) lines.push('\u66f4\u6539\u623f\u95f4\u7801\u6216\u6743\u9650\u540e\uff0c\u9009\u62e9\u4fdd\u5b58\u5e76\u91cd\u542f\u4f7f\u8bbe\u7f6e\u751f\u6548')
     process.stderr.write(lines.join('\n') + '\n')
   }
 
-  private async handleKeypress(input: string, key: Key): Promise<void> {
+  private async handleKeypress(input: string, key: Key | undefined): Promise<void> {
     if (this.handling || !this.active || this.paused) return
-    if (key.ctrl && key.name === 'c' || key.name === 'escape' || input?.toLowerCase() === 'q') {
+    const name = key?.name
+    if ((key?.ctrl && name === 'c') || name === 'escape' || input.toLowerCase() === 'q') {
       this.handling = true
       await this.options.onExit?.()
       this.complete(undefined)
       return
     }
     const rows = this.rows()
-    if (key.name === 'up' || key.name === 'down') {
-      const direction = key.name === 'up' ? -1 : 1
-      this.selected = (this.selected + direction + rows.length) % rows.length
+    if (name === 'up' || name === 'down') {
+      this.selected = (this.selected + (name === 'up' ? -1 : 1) + rows.length) % rows.length
       this.render()
       return
     }
     const current = rows[this.selected]
-    if (current?.id === 'permission' && (key.name === 'left' || key.name === 'right' || key.name === 'tab')) {
-      this.state = { ...this.state, permissionMode: cyclePermission(this.state.permissionMode, key.name === 'left' ? -1 : 1) }
+    if (current?.id === 'permission' && (name === 'left' || name === 'right' || name === 'tab')) {
+      this.state = { ...this.state, permissionMode: cyclePermission(this.state.permissionMode, name === 'left' ? -1 : 1) }
       this.render()
       return
     }
-    if (key.name !== 'return' && key.name !== 'enter') return
+    if (name !== 'return' && name !== 'enter') return
     if (!current?.enabled) return
     this.handling = true
     try {
       switch (current.id) {
-        case 'roomCode':
-          await this.editRoomCode()
-          break
-        case 'cwd':
-          await this.editFolder()
-          break
-        case 'permission':
-          this.state = { ...this.state, permissionMode: cyclePermission(this.state.permissionMode, 1) }
-          break
+        case 'roomCode': await this.editRoomCode(); break
+        case 'cwd': await this.editFolder(); break
+        case 'permission': this.state = { ...this.state, permissionMode: cyclePermission(this.state.permissionMode, 1) }; break
         case 'apply':
           await this.options.onApply?.(this.state)
           if (this.options.onApply === undefined) this.complete(this.state)
@@ -216,8 +220,7 @@ export class HostControlMenu {
           await this.options.onExit?.()
           this.complete(undefined)
           return
-        default:
-          break
+        default: break
       }
     } finally {
       this.handling = false
@@ -229,12 +232,10 @@ export class HostControlMenu {
     this.pause()
     const terminal = createInterface({ input: process.stdin, output: process.stderr })
     try {
-      const value = await new Promise<string>((resolve) => {
-        terminal.question('输入房间码，留空则每次启动随机生成：', resolve)
-      }).then(value => value.trim())
-      const configured = value
-      const roomCode = configured || String(Math.floor(100000 + Math.random() * 900000))
-      this.state = { ...this.state, configuredRoomCode: configured, roomCode }
+      const value = await new Promise<string>(resolve => terminal.question('\u8f93\u5165\u623f\u95f4\u7801\uff0c\u7559\u7a7a\u5219\u6bcf\u6b21\u542f\u52a8\u968f\u673a\u751f\u6210\uff1a', resolve))
+      const configuredRoomCode = value.trim()
+      const roomCode = configuredRoomCode || String(Math.floor(100000 + Math.random() * 900000))
+      this.state = { ...this.state, configuredRoomCode, roomCode }
     } finally {
       terminal.close()
       this.resume()

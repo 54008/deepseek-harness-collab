@@ -12,9 +12,7 @@
  * the same artifact safe.
  */
 
-import { cuaHelperSourceDigest } from '../cua-helper/build-inputs.ts'
-import { verifyCuaHelperTarball } from '../cua-helper/verify-tarball.ts'
-import { verifyWindowsHelperTarball } from '../cua-helper/verify-windows.ts'
+import { verifyWindowsHelperTarball } from '../verify-windows-cua.ts'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -193,10 +191,6 @@ export async function publishRelease(familyId: string, directory: string, distTa
     const [windows, duplicate] = order.filter(member => member.name === '@deepseek-ai/dsh-cua-windows')
     if (!windows || duplicate) throw new Error('DSH publication requires exactly one Windows CUA package in publish-order.txt')
     verifyWindowsHelperTarball(windows.tarball, { commit: capture('git', ['rev-parse', 'HEAD'], { cwd: root }) })
-  }
-  for (const member of order) {
-    if (member.name !== '@deepseek-ai/dsh-cua-macos') continue
-    await verifyCuaHelperTarball(member.tarball, { sourceDigest: cuaHelperSourceDigest(root) })
   }
   if (distTag !== undefined) {
     for (const member of order) verifyDistTag(member, distTag)

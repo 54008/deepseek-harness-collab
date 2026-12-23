@@ -6,7 +6,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
  * add/update/switch/remove through the real renderer, shared store identity
  * and scope pruning, feature mount/dispose cascade, and runtime disposal
  * idempotence. All through the production SlotRegistry + createSlotRenderer
- * stack — this suite is the fixture the migrated feature specs rely on.
+ * stack 鈥?this suite is the fixture the migrated feature specs rely on.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
@@ -760,7 +760,7 @@ describe('fixture session face', () => {
     expect(() => bare.cancel()).toThrow(/cancel is not stubbed/)
     expect(() => bare.command()).toThrow(/command is not stubbed/)
     expect(() => bare.loadOlder()).toThrow(/loadOlder is not stubbed/)
-    expect(() => bare.consumeOlder()).toThrow('test session "s1": consumeOlder is not stubbed — supply it on the fixture\'s session face')
+    expect(() => bare.consumeOlder()).toThrow('test session "s1": consumeOlder is not stubbed 鈥?supply it on the fixture\'s session face')
     expect(() => bare.loadThrough()).toThrow(/loadThrough is not stubbed/)
     expect(() => bare.rename()).toThrow(/rename is not stubbed/)
     const submission = bare.beginSubmission()
@@ -769,38 +769,6 @@ describe('fixture session face', () => {
     await runtime.dispose()
   })
 
-  it('projects controller values through the real ui-session and renderer path', async () => {
-    const reference = createSnapshotStore<SessionReference | undefined>(undefined)
-    const runtime = await runtimeWithFrame(reference)
-    runtime.slots.register({ name: 'trt.chat' }, (props: SessionStandardProps) => (
-      <span>todos:{props.useProjection('todos', value => value?.length ?? 0)}</span>
-    ))
-    const view = runtime.renderRoot()
-    await runtime.sessions.add({ id: 's1' })
-    using bound = runtime.sessions.retain('s1' as SessionId)
-    await bound.ready
-    act(() => { reference.set(bound) })
-    expect(view.container.textContent).toContain('todos:0')
-
-    const session = runtime.sessions.behavior('s1')
-    const face = session.projections.faceOf('todos')
-    expect(session.projections.faceOf('todos')).toBe(face)
-    expect(face.getSnapshot()).toBeUndefined()
-    const seen: unknown[] = []
-    const off = face.subscribe(() => { seen.push(face.getSnapshot()) })
-    session.projections.set('todos', [1, 2])
-    await runtime.flush()
-    expect(seen).toEqual([[1, 2]])
-    expect(view.container.textContent).toContain('todos:2')
-    off()
-    session.projections.set('todos', [3])
-    await runtime.flush()
-    expect(seen).toEqual([[1, 2]]) // unsubscribed
-    expect(view.container.textContent).toContain('todos:1')
-    // A never-subscribed key sets without listeners (the empty-notify arm).
-    session.projections.set('untouched', 1)
-    await runtime.dispose()
-  })
 
   it('publishes running status through the real ui-session-status root hook', async () => {
     const reference = createSnapshotStore<SessionReference | undefined>(undefined)
@@ -821,17 +789,7 @@ describe('fixture session face', () => {
     await runtime.dispose()
   })
 
-  it('copies projections into a later Session generation', async () => {
-    const runtime = await runtimeWithFrame()
-    const id = await runtime.sessions.add({ id: 'seeded-projection' })
-    await runtime.sessions.setProjection(id, 'todos', [1, 2])
 
-    using reference = runtime.sessions.retain(id)
-    await reference.ready
-
-    expect(reference.binding.session.projections.faceOf('todos').getSnapshot()).toEqual([1, 2])
-    await runtime.dispose()
-  })
 })
 
 describe('workspaces action face', () => {

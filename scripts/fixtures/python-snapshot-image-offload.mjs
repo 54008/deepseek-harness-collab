@@ -3,7 +3,7 @@
 /** Cordis fixture identity. */
 export const name = 'python-snapshot-image-offload'
 
-/** Admission and request hooks supplied by the shipped SDK profile. */
+/** Admission and request hooks supplied by the runtime profile. */
 export const inject = ['attachments', 'agents', 'llm']
 
 /**

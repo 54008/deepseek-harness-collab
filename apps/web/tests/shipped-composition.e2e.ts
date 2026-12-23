@@ -508,7 +508,7 @@ const EXPECTED_TOOLS = [
 /**
  * `glob` and `grep` come from `dsh-tool-fs-search`, which spawns the PACKAGED
  * ripgrep binary (`@vscode/ripgrep`) through the subprocess seam, so the pair
- * is always present on every host — asserted as fixed members, not a host
+ * is always present on every host 鈥?asserted as fixed members, not a host
  * dependency.
  */
 const RIPGREP_TOOLS = ['glob', 'grep']
@@ -618,7 +618,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   // `workspace-write` is not "the workspace and nothing else": the shared roots
   // helper always admits the temp directories too. Pinning it against an
   // explicit mode keeps the claim independent of this surface's default, and
-  // keeps a future sandbox-confinement test from being run inside /tmp — where an
+  // keeps a future sandbox-confinement test from being run inside /tmp 鈥?where an
   // "escape" write succeeds by design and reads as a sandbox failure.
   expect(writableRoots(scaffold.ctx.sandboxPolicy.resolve({ mode: 'workspace-write' }))).toEqual(
     expect.arrayContaining([canonicalPath('/tmp'), canonicalPath(tmpdir())]),
@@ -637,21 +637,6 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   ])
   expect(headlessRows.some(row => row.id === 'auto-review')).toBe(false)
 
-  const commandHandle = await scaffold.ctx.agents.create({
-    sessionId: brandString<SessionId>('shipped-command-catalog'),
-    meta: { cwd: scaffold.workspaceCwd },
-    agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
-  })
-  try {
-    expect(scaffold.ctx.commands.list(commandHandle.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-feedback',
-      name: 'feedback',
-      description: 'Record feedback about this session',
-      input: { hint: '<text>' },
-    })
-  } finally {
-    await commandHandle.dispose()
-  }
 }, 120_000)
 
 it('ships PTC with run_code and the shell SDK binding', async () => {
@@ -685,7 +670,7 @@ it('lets a preset producer reach the background-job registry', async () => {
     const signal = new AbortController().signal
     // `tool-bash` is a preset row and `tasks` is a host registry; the producer
     // resolves it with `ctx.get`, so a registry hidden behind a preset realm
-    // fails here — with every task control still listed in the catalog above.
+    // fails here 鈥?with every task control still listed in the catalog above.
     const started = await executeModelToolFixture(ctx, {
       signal,
       callId: brandString<ToolCallId>('shipped-bash-background'),

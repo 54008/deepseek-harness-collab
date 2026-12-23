@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-working-directory-context` 告诉模型它在哪个目录中工作。默认情况下，即使 Agent（智能体）关闭了可选运行时上下文，模型仍能看到工作目录。预设可以省略这一行，Host 仍会验证目录。每次请求之前，插件通过 [`dsh-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`dsh-base` 与 `dsh-sdk-minimal` 两个 bundle 把它挂载在目录服务旁边。
+`dsh-working-directory-context` 告诉模型它在哪个目录中工作。默认情况下，即使 Agent（智能体）关闭了可选运行时上下文，模型仍能看到工作目录。预设可以省略这一行，Host 仍会验证目录。每次请求之前，插件通过 [`dsh-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`dsh-base` bundle 把它挂载在目录服务旁边。
 
 ## 目录
 

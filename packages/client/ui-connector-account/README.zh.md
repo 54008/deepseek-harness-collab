@@ -1,5 +1,5 @@
----
-description: "通过 `ctx.connectorAccounts` 在 Host 上注册连接器插件的账号，并经由一个 `connectorAccounts` Remote 在插件页显示其区块、标题旁标签、开启引导、确认和提示，文案来自注册方自己的文本和本包的共用文案。"
+﻿---
+没有包名的账号或插件包页面之外的界面会渲染 connector.account 工厂。它会等待 Host 列出账号，并可用于 Host 设置中的 OAuth MCP 服务器行。
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-连接器插件在 Host 上通过 `ctx.connectorAccounts` 注册账号，在插件页显示账号：CLI 应用插件注册其厂商 CLI 保存的账号，MCP 连接器注册其 OAuth 服务器的账号。页面显示什么、能做什么由 Host 决定：每个注册方把自己的账号映射为展示内容，注册表只启动或取消该账号列出的操作。浏览器一半渲染每个插件包的区块、标题旁标签和开启引导，并且只在发起操作的浏览器中打开授权页、报告提示。Web 与桌面端组合通过 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 加载这两半。
+没有包名的账号或插件包页面之外的界面会渲染 connector.account 工厂。它会等待 Host 列出账号，并可用于 Host 设置中的 OAuth MCP 服务器行。
 
 ## 目录
 
@@ -66,7 +66,7 @@ export function apply(ctx: Context): void {
 | 开启引导 | 插件包开启后，阶段为 `disconnected` 时打开；“连接”会打开插件包页面，并在 display 给出 `connect` 时启动该操作；Host 流中断时它不可用。账号检查中或连接中时继续等待，已连接或不可用时自动关闭 |
 | 提示 | 本浏览器的最新结果，不受插件面板生命周期限制：操作成功的文本，或带警告图标的共用失败文案 |
 
-没有包名的账号，或插件包页面之外的界面，渲染组件工厂 `connector.account` 并传入 `{ account, presentation }`：`section` 显示账号的完整区块，`status` 只显示状态点和状态行，用于列表行。在 Host 列出该账号之前它不渲染任何内容。[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)用它显示使用 OAuth 的 MCP 服务器行的账号。
+没有包名的账号或插件包页面之外的界面会渲染 connector.account 工厂。它会等待 Host 列出账号，并可用于 Host 设置中的 OAuth MCP 服务器行。
 
 ### 跟随操作
 
@@ -126,7 +126,7 @@ Host 一半 `ConnectorAccounts` 是一个 Remote 服务。`register()` 观察账
 - 五个显示阶段固定不变；注册方需把其他账号状态映射到其中之一。
 - Host 行加载失败的注册方不显示账号区块；插件页仍会列出该插件包及其加载失败。
 - 每个加载 Web 应用的浏览器都会触发一次对所有空闲账号的检查。
-- 无论是否安装了连接器插件，Web 与桌面端组合都会加载注册表。
+没有包名的账号或插件包页面之外的界面会渲染 connector.account 工厂。它会等待 Host 列出账号，并可用于 Host 设置中的 OAuth MCP 服务器行。
 - 调用返回后才打开的授权页可能被浏览器拦截；区块中的打开按钮可以再次打开它。
 
 <a id="dev-note"></a>

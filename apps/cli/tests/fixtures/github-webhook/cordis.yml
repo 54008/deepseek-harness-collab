@@ -2,9 +2,6 @@
 # adapter, rule, Workspace, Session, and Agent all remain production modules.
 
 - insert:
-    - id: webhook-runtime
-      name: '@deepseek-ai/dsh-webhook'
-
     - id: github-webhook-real-e2e-rule
       name: './github-webhook-rule.mjs'
       config:

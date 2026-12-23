@@ -75,25 +75,22 @@ describe('snapshot diff page', () => {
   })
 
   it('opens on the catalogs, then groups scenarios and other files by directory in code point order', () => {
-    const sdk = ['snapshots/sdk/text-turn/system-prompt.expected.md', 'snapshots/session/text-turn/tool-schemas.expected.json']
     const web = ['snapshots/web/fresh-round-trip/system-prompt.expected.md', 'snapshots/web/fresh-round-trip/tool-schemas.expected.json']
-    const paths = ['snapshots/web/b/x', 'snapshots/sdk/sdk.snapshot.ts', 'snapshots/AGENTS.md', 'snapshots/web/B/x', 'snapshots/web/b/a/y']
-    expect(groupDiffs(paths, [{ title: 'SDK', paths: sdk }, { title: 'Web', paths: web }])).toEqual([
-      { title: 'SDK', paths: sdk, catalog: true },
+    const paths = ['snapshots/web/b/x', 'snapshots/AGENTS.md', 'snapshots/web/B/x', 'snapshots/web/b/a/y']
+    expect(groupDiffs(paths, [{ title: 'Web', paths: web }])).toEqual([
       { title: 'Web', paths: web, catalog: true },
       { title: 'snapshots', paths: ['snapshots/AGENTS.md'] },
-      { title: 'sdk', paths: ['snapshots/sdk/sdk.snapshot.ts'] },
       { title: 'web/B', paths: ['snapshots/web/B/x'] },
       { title: 'web/b', paths: ['snapshots/web/b/a/y', 'snapshots/web/b/x'] },
     ])
   })
 
   it.each([
-    ['owns both sidecars', 'profile: sdk\n', 'sdk/text-turn', 'sdk/text-turn'],
-    ['names a source in its own suite directory', 'profile: sdk-minimal\nheader:\n  toolSchemasSource: other\n', 'sdk/text-turn', 'sdk/other'],
-    ['names sources in another suite', 'profile: sdk\nheader:\n  systemPromptSource: session/a\n  toolSchemasSource: session/b\n', 'session/a', 'session/b'],
+    ['owns both sidecars', 'profile: web\n', 'web/fresh-round-trip', 'web/fresh-round-trip'],
+    ['names a source in its own suite directory', 'profile: web\nheader:\n  toolSchemasSource: other\n', 'web/fresh-round-trip', 'web/other'],
+    ['names sources in another suite', 'profile: web\nheader:\n  systemPromptSource: session/a\n  toolSchemasSource: session/b\n', 'session/a', 'session/b'],
   ])('resolves catalog sidecars when the manifest %s', (_, manifest, prompt, schemas) => {
-    expect(catalogFiles('sdk/text-turn', manifest)).toEqual({
+    expect(catalogFiles('web/fresh-round-trip', manifest)).toEqual({
       systemPrompt: `snapshots/${prompt}/system-prompt.expected.md`,
       toolSchemas: `snapshots/${schemas}/tool-schemas.expected.json`,
     })
@@ -114,10 +111,10 @@ describe('snapshot diff page', () => {
   })
 
   it.each([
-    ['a non-string source', 'profile: sdk\nheader:\n  toolSchemasSource: 1\n', 'snapshots/sdk/text-turn/snapshot.yml: header.toolSchemasSource must be a non-empty string'],
+    ['a non-string source', 'profile: web\nheader:\n  toolSchemasSource: 1\n', 'snapshots/web/fresh-round-trip/snapshot.yml: header.toolSchemasSource must be a non-empty string'],
     ['an empty source', 'header:\n  systemPromptSource: ""\n', 'header.systemPromptSource must be a non-empty string'],
   ])('rejects %s', (_, manifest, message) => {
-    expect(() => catalogFiles('sdk/text-turn', manifest)).toThrow(message)
+    expect(() => catalogFiles('web/fresh-round-trip', manifest)).toThrow(message)
   })
 
   it('embeds the index so a path cannot close the script element', () => {

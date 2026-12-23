@@ -27,13 +27,13 @@ const inserted = patches.flatMap(patch => patch.insert ?? [])
 const row = (id: string) => inserted.find(entry => entry.id === id)
 
 describe('cua-mcp bundle', () => {
-  it('publishes a standalone profile bundle whose patch is its only declaration, with both native providers optional', () => {
+  it('publishes a standalone profile bundle whose patch is its only declaration, with the Windows provider optional', () => {
     expect(manifest.name).toBe('@deepseek-ai/dsh-cua-mcp')
     expect(manifest.publishConfig.access).toBe('public')
     expect(manifest.icon).toBe('./icon.svg')
     expect(manifest.exports).toHaveProperty('./locale/*.json')
     expect(manifest.dsh.bundle).toEqual({ patch: './cordis.patch.yml' })
-    expect(Object.keys(manifest.optionalDependencies)).toEqual(['@deepseek-ai/dsh-cua-macos', '@deepseek-ai/dsh-cua-windows'])
+    expect(Object.keys(manifest.optionalDependencies)).toEqual(['@deepseek-ai/dsh-cua-windows'])
     expect(readdirSync(resolve(root, 'locale')).sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'ja.json', 'pt.json', 'ru.json', 'zh.json'])
   })
 
@@ -80,16 +80,12 @@ describe('cua-mcp bundle', () => {
     }
   })
 
-  it('mounts one native provider per Host, each with a fixed screenshot target and the PTC raw-tool preset', () => {
-    const providers = { darwin: row('cua-mcp-provider'), win32: row('cua-mcp-provider-windows') }
-    expect(providers.darwin?.name).toBe('@deepseek-ai/dsh-cua-macos')
-    expect(providers.win32?.name).toBe('@deepseek-ai/dsh-cua-windows')
-    for (const [host, provider] of Object.entries(providers)) {
-      expect(provider?.config).toEqual({ agentPreset: 'ptc', screenshotTarget: { longEdge: 2048, maxBytes: 2_097_152 } })
-      // Each row loads on its own Host only: elsewhere its optional provider package can be absent.
-      for (const platform of ['darwin', 'linux', 'win32']) {
-        expect(Boolean(interpolate({ process: { platform } }, provider?.disabled))).toBe(platform !== host)
-      }
+  it('mounts the Windows provider with a fixed screenshot target and the PTC raw-tool preset', () => {
+    const provider = row('cua-mcp-provider-windows')
+    expect(provider?.name).toBe('@deepseek-ai/dsh-cua-windows')
+    expect(provider?.config).toEqual({ agentPreset: 'ptc', screenshotTarget: { longEdge: 2048, maxBytes: 2_097_152 } })
+    for (const platform of ['darwin', 'linux', 'win32']) {
+      expect(Boolean(interpolate({ process: { platform } }, provider?.disabled))).toBe(platform !== 'win32')
     }
   })
 

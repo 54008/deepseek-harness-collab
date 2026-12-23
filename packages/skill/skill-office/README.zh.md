@@ -1,4 +1,4 @@
----
+﻿---
 description: "渐进加载的单个 Office 技能，内联精简的创作与工具说明，将渲染、转换和重算交给专用工具。"
 kind: "package-reference"
 ---
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-目录只列出一个 `office` 技能。其说明按需加载，内联涵盖 Word、PowerPoint 和 Excel 的易错点以及 [`document_render`、`document_convert` 和 `document_recalculate`](../../document/tool-document/README.zh.md)，并在末尾附上配置的 Python 环境说明。Web 应用和 SDK profile 挂载该提供者；只有 Desktop 或带主运行时的 SDK 还挂载内置依赖查询。
+目录只列出一个 office 技能。其说明按需加载，内联涵盖 Word、PowerPoint 和 Excel 的易错点以及 document_render、document_convert 和 document_recalculate，并在末尾附上配置的 Python 环境说明。Web 应用挂载该提供者；带主运行时的 Host 还挂载内置依赖查询。
 
 ## 目录
 
@@ -70,7 +70,7 @@ flowchart TD
     P --> F
 ```
 
-内联说明列出了各格式容易导致静默数据丢失的要点：Word 文本编辑在 run 内部修改文字，因为直接给 `paragraph.text` 赋值会丢弃段落内 run 的格式，且中日韩文字除设置 `run.font.name` 外还需设置 `w:eastAsia` 字体；PowerPoint 编辑后渲染修改过的幻灯片，因为 python-pptx 无法测量文字是否超出文本框；Excel 编辑在需要显示公式结果时调用 `document_recalculate`，因为 openpyxl 写入公式时不计算结果，且不要将 pandas DataFrame 直接覆盖写入已有工作簿，否则会丢失其他工作表、公式和格式；除非用户要求覆盖，否则保留原文件。预览图片直接出现在 `document_render` 结果中，转换和重算的文件以临时路径返回，由模型用 `cp` 或 `Copy-Item` 复制进工作区。操作结束后，已加载的说明仍属于会话历史。图中描述各端常规预设，不改变 minimal 或 sdk-minimal 的纯 shell 定义。
+内联说明列出了各格式容易导致静默数据丢失的要点。原始文件默认保留，预览和转换结果写入工作区。加载后的说明会保留在 session 历史中。图中描述支持的常规预设。
 
 -----
 

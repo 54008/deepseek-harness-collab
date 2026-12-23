@@ -4,9 +4,6 @@ import { builtinCommandName, builtinCommandTokens, resolveCommand } from '../src
 import type { CommandDefinitionId, CommandDescriptor } from '../src/types.ts'
 
 const definitions = [
-  ['goal', '@deepseek-ai/dsh-command-goal'],
-  ['plan', '@deepseek-ai/dsh-plan-mode'],
-  ['feedback', '@deepseek-ai/dsh-command-feedback'],
   ['compact', '@deepseek-ai/dsh-command-compact'],
   ['permission', '@deepseek-ai/dsh-permission-presets'],
   ['export', '@deepseek-ai/dsh-session-log-export'],
@@ -25,15 +22,15 @@ describe('builtin command resolution', () => {
 
   it('retains exact-name priority without assigning builtin identity to the replacement', () => {
     const builtin: CommandDescriptor = {
-      name: 'planning', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan',
+      name: 'compaction', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-compact'), description: 'Compact',
     }
     const replacement: CommandDescriptor = {
-      name: 'plan', definitionId: brandString<CommandDefinitionId>('example/plan'), description: 'Other command',
+      name: 'compact', definitionId: brandString<CommandDefinitionId>('example/compact'), description: 'Other command',
     }
-    expect(resolveCommand('plan', [builtin, replacement])).toBe(replacement)
+    expect(resolveCommand('compact', [builtin, replacement])).toBe(replacement)
     expect(builtinCommandName(replacement)).toBeUndefined()
-    expect(resolveCommand('计划', [builtin, replacement])).toBe(builtin)
+    expect(resolveCommand(builtinCommandTokens.zh.compact, [builtin, replacement])).toBe(builtin)
     expect(resolveCommand('missing', [builtin])).toBeUndefined()
-    expect(resolveCommand('plan', [])).toBeUndefined()
+    expect(resolveCommand('compact', [])).toBeUndefined()
   })
 })

@@ -51,7 +51,7 @@ function captureStreamedOutput(onOutput?: (chunks: readonly string[]) => void): 
 
 /**
  * A process has stopped executing when its /proc entry is gone, or when it
- * lingers as a zombie ('Z') — an un-reaped but dead entry still answers
+ * lingers as a zombie ('Z') 闁?an un-reaped but dead entry still answers
  * kill(pid, 0), so existence is not a liveness check. Non-Linux falls back to
  * kill(pid, 0), whose ESRCH means the process is gone.
  */
@@ -94,7 +94,7 @@ async function waitForGrandchildPid(writes: string[], marker: string, deadline: 
 
 /**
  * Abort the run and assert it settles marked aborted with the grandchild no
- * longer executing — the abort path must have signalled it from the captured
+ * longer executing 闁?the abort path must have signalled it from the captured
  * descendant list rather than settling over a live orphan.
  * @param promise - the pending `runGate` promise.
  * @param controller - the signal source to abort.
@@ -612,7 +612,7 @@ describe('gate graph validation', () => {
   it('keeps native Windows coverage blocking and behind the complete build', () => {
     const complete = withPnpmEntrypoint(() => gatesForMode('ci-windows-complete'))
     const observational = withPnpmEntrypoint(() => gatesForMode('ci-windows-observational-ready'))
-      .filter(gate => gate.id !== 'docs-site-build' && gate.id !== 'electron-install')
+      .filter(gate => gate.id !== 'docs-site-build')
     const byId = new Map(complete.map(subject => [subject.id, subject]))
 
     expect(byId.get('coverage')?.allowFailure).not.toBe(true)
@@ -691,76 +691,9 @@ describe('gate graph validation', () => {
     expect(results.some(result => result.status === 'skipped')).toBe(false)
   })
 
-  it.each([undefined, '3'])('provisions Electron before Windows coverage with partition count %s', async (partitions) => {
-    const gates = withEnv('DSH_COVERAGE_PARTITIONS', partitions, () =>
-      withPnpmEntrypoint(() => gatesForMode('ci-windows-complete')))
-    const installers = gates.filter(gate => gate.id === 'electron-install')
-    expect(installers).toHaveLength(1)
-    expect(installers[0]?.allowFailure).not.toBe(true)
-    expect(installers[0]?.needs ?? []).not.toContain('build')
-    expect(gates.find(gate => gate.id === 'coverage')?.needs).toContain('electron-install')
-    let installed = false
-    await runGates(gates, 8, async (subject) => {
-      if (subject.id === 'electron-install') installed = true
-      if (subject.id === 'coverage') expect(installed).toBe(true)
-      return resultFor(subject, 'passed')
-    })
-  })
 
-  it.each(['ci-windows-complete', 'ci-windows-observational-ready'] as const)(
-    'provisions the locked Electron binary before built smoke in %s', (mode) => {
-      const gates = withPnpmEntrypoint(() => gatesForMode(mode))
-      const install = gates.find(gate => gate.id === 'electron-install')
-      expect(install).toMatchObject({
-        command: process.execPath,
-        args: ['/private/pnpm.cjs', '--filter', '@deepseek-ai/dsh-desktop', 'exec', 'install-electron'],
-        env: { ELECTRON_GET_USE_PROXY: '1' },
-        retries: 2,
-        retryDelayMs: 15000,
-      })
-      expect(gates.find(gate => gate.id === 'built-bin-smoke')?.needs).toContain('electron-install')
-      expect(gates.filter(gate => gate.id !== 'electron-install').every(gate => gate.env?.ELECTRON_GET_USE_PROXY === undefined)).toBe(true)
-    },
-  )
 
-  it.each(['ci-windows-complete', 'ci-windows-observational-ready'] as const)(
-    'keeps failed Electron provisioning visible without stopping unrelated diagnostics in %s', async (mode) => {
-      const gates = withPnpmEntrypoint(() => gatesForMode(mode))
-      const attempted: string[] = []
-      const results = await runGates(gates, 8, async (subject) => {
-        attempted.push(subject.id)
-        return resultFor(subject, subject.id === 'electron-install' ? 'failed' : 'passed')
-      })
-      expect(results.filter(result => result.status === 'failed').map(result => result.gate.id)).toEqual(['electron-install'])
-      expect(attempted).not.toContain('built-bin-smoke')
-      expect(results.find(result => result.gate.id === 'built-bin-smoke')?.status).toBe('skipped')
-      expect(results.find(result => result.gate.id === 'doc-graphs')?.status).toBe('passed')
-      if (mode === 'ci-windows-complete') {
-        expect(results.filter(result => result.status === 'failed' && !result.gate.allowFailure).map(result => result.gate.id))
-          .toEqual(['electron-install'])
-        expect(attempted).not.toContain('coverage')
-        expect(results.find(result => result.gate.id === 'coverage')?.status).toBe('skipped')
-        expect(results.find(result => result.gate.id === 'coverage-exempt-heavy')?.status).toBe('passed')
-      }
-    },
-  )
 
-  it.each(['ci-coverage', 'ci-artifacts', 'ci-windows-blocking'] as const)(
-    'only provisions Electron for native Windows coverage in %s', (mode) => {
-      const original = Object.getOwnPropertyDescriptor(process, 'platform')
-      for (const platform of ['linux', 'darwin', 'win32'] as const) {
-        const gates = withPlatform(platform, () => withPnpmEntrypoint(() => gatesForMode(mode)))
-        const needed = platform === 'win32' && mode === 'ci-coverage'
-        expect(gates.filter(gate => gate.id === 'electron-install')).toHaveLength(needed ? 1 : 0)
-        if (needed) {
-          expect(gates.find(gate => gate.id === 'coverage')?.needs).toContain('electron-install')
-          expect(gates.find(gate => gate.id === 'electron-install')?.env).toEqual({ ELECTRON_GET_USE_PROXY: '1' })
-          expect(gates.filter(gate => gate.id !== 'electron-install').every(gate => gate.env?.ELECTRON_GET_USE_PROXY === undefined)).toBe(true)
-        }
-      }
-      expect(Object.getOwnPropertyDescriptor(process, 'platform')).toEqual(original)
-    },
-  )
 
   it('restores the platform descriptor when coverage configuration is rejected', () => {
     const original = Object.getOwnPropertyDescriptor(process, 'platform')
@@ -842,26 +775,6 @@ describe('gate graph validation', () => {
     expect(subject[1]).toMatchObject({
       args: ['/private/pnpm.cjs', 'run', 'test:coverage:partitioned'],
       env: { DSH_COVERAGE_EXEMPT_HEAVY: '1' },
-    })
-  })
-
-  it.each([
-    ['1/2', true],
-    ['2/2', false],
-  ] as const)('provisions Electron before the Windows coverage file shard %s', (shard, ownsExempt) => {
-    const subject = withPlatform('win32', () => withEnv('DSH_COVERAGE_SHARD', shard, () => withEnv('DSH_COVERAGE_PARTITIONS', '4', () =>
-      withPnpmEntrypoint(() => gatesForMode('ci-coverage-shard')))))
-
-    expect(subject.map(item => [item.id, item.needs ?? []])).toEqual([
-      ['native-system', []],
-      ['electron-install', []],
-      ['coverage', ['native-system', 'electron-install']],
-      ...ownsExempt ? [['coverage-exempt-heavy', ['native-system']]] : [],
-    ])
-    expect(subject.find(item => item.id === 'electron-install')).toMatchObject({
-      env: { ELECTRON_GET_USE_PROXY: '1' },
-      retries: 2,
-      retryDelayMs: 15000,
     })
   })
 
@@ -1236,14 +1149,11 @@ describe('Node 24 lane ownership', () => {
     expect(subject.find(item => item.id === 'built-bin-smoke')?.args).toEqual(
       expect.arrayContaining([
         'apps/cli/tests/profiles/headless/tests/source-tool.built.e2e.ts',
-        'apps/desktop/tests/acl-skill.built.e2e.ts',
-        'apps/desktop/tests/installed-docs-asar.built.e2e.ts',
         'packages/test-support/agent-loop-testkit/tests/built-register-test-agent.e2e.ts',
         'packages/subprocess/subprocess-local/tests/spawn-runner-built.e2e.ts',
         'packages/subagent/subagent-codex/tests/loader-composition.e2e.ts',
         'packages/subagent/subagent-claude-code/tests/loader-composition.e2e.ts',
         'packages/team/agent-team/tests/built-lib.e2e.ts',
-        'packages/experimental/browser-use-stagehand-native/tests/built-attachment.e2e.ts',
       ]),
     )
     expect(subject.find(item => item.id === 'web-snapshot')).toMatchObject({
@@ -1476,7 +1386,7 @@ describe('fail-fast scheduling', () => {
         "const { spawn } = require('node:child_process')",
         // Detached, so the grandchild leads its own process group: the gate
         // group signal cannot reach it, and only the descendant enumeration in
-        // treeKill does — the shape of a nested run-gates' leaf gates.
+        // treeKill does 闁?the shape of a nested run-gates' leaf gates.
         "const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true })",
         "process.stdout.write('grandchild:' + grandchild.pid + '\\n')",
         'setInterval(() => {}, 1000)',
@@ -1607,7 +1517,7 @@ describe('fail-fast scheduling', () => {
         "const { spawn } = require('node:child_process')",
         // Wrapper spawns a detached grandchild with inherited stdio (its own
         // process group, holding the gate's stdout write end), prints the pid,
-        // then exits after 7 seconds — after the first sampler tick, before
+        // then exits after 7 seconds 闁?after the first sampler tick, before
         // the second. From then on the grandchild is reparented and
         // unreachable by parent id.
         "const wrapper = spawn(process.execPath, ['-e', \"const { spawn } = require('node:child_process'); const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'inherit' }); process.stdout.write('grandchild:' + grandchild.pid + '\\\\n'); setTimeout(() => process.exit(0), 7000)\"], { stdio: 'inherit' })",

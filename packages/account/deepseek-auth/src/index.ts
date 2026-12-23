@@ -7,7 +7,6 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import { credentialRef, credentialRefConfigured, normalizeApiKey, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import type { ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
 import { HarnessError } from '@deepseek-ai/dsh-error'
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
 import type {
@@ -225,18 +224,14 @@ export class DeepSeekAuth extends Service {
     }
   }
 
-  /** The account sign-in the account service releases for the endpoint; absent without that service. */
+  /** Account sign-in is unavailable in the API-key-only build. */
   private account(endpoint: string): DeepSeekAuthCandidate {
-    const { ctx } = this
     return {
       kind: 'account', endpoint,
-      configured: async () => (await ctx.get('deepseekAccount')?.resolveRequestCredential(endpoint)) !== undefined,
+      configured: async () => false,
       resolve: async (signal) => {
         signal?.throwIfAborted()
-        const credential = await ctx.get('deepseekAccount')?.resolveRequestCredential(endpoint)
-        if (credential === undefined) return undefined
-        const { headers, credentialHeaders, revoked } = credential
-        return { kind: 'account', endpoint, headers, credentialHeaders, revoked, reject: () => credential.reject() }
+        return undefined
       },
     }
   }
