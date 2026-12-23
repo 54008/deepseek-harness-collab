@@ -87,9 +87,6 @@
     },
     "@deepseek-ai/dsh-sandbox-policy": {
       "optional": true
-    },
-    "@deepseek-ai/dsh-subagent": {
-      "optional": true
     }
   }
 }

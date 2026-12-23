@@ -288,21 +288,14 @@ export function apply(ctx: Context): void {
           // address: the file is one piece of content whether it is opened at
           // its top or at line 400, so the same tab is revealed and told where
           // to land.
-          openFile: async (path, options) => {
+          openFile: async (path, _options) => {
             const directory = sessionDirectory(ctx.sessions, sessionId)
             const url = fileAddressFor(sessionId, directory, path)
-            if (options?.line === undefined) ctx.sidebarRight.openResource(url)
-            else ctx.sidebarRight.openResource(url, { params: { line: options.line } })
+            ctx.sidebarRight.openResource(url)
             await Promise.resolve()
           },
           resolveFilePath: sessionFilePath(ctx, sessionId),
-          openExternalLink: (url) => {
-            if (linkOpening.getSnapshot() === 'sidebar' && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
-              ctx.sidebarRight.openTab('browser', { params: { url } })
-            } else {
-              window.open(url, '_blank', 'noopener,noreferrer')
-            }
-          },
+          openExternalLink: (url) => { window.open(url, '_blank', 'noopener,noreferrer') },
           loadOlder: () => { void session.loadOlder({ deferConsumption: true }) },
           consumeOlder: () => session.consumeOlder(),
           loadThrough: seq => session.loadThrough(seq),

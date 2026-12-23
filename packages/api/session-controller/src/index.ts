@@ -11,6 +11,7 @@ import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepseek
 import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type {} from '@deepseek-ai/dsh-api-remote-access'
+import type {} from './subagent-contract.ts'
 import {
   ApiSessionAgentController,
   type ApiSessionAgentResult,

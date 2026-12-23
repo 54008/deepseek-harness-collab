@@ -37,9 +37,6 @@ export function apply(ctx: ClientContext): void {
   ctx.slots.inject('conversation.chat.user.images', () => ctx.slots.register({
     name: 'conversation.chat.user.images', priority: 100,
   }, MessageImages))
-  ctx.slots.inject('conversation.trajectory.images', () => ctx.slots.register({
-    name: 'conversation.trajectory.images', priority: 100,
-  }, MessageImages))
   ctx.slots.inject('tool.call.images', () => ctx.slots.register({
     name: 'tool.call.images', priority: 100,
   }, MessageImages))

@@ -1284,9 +1284,6 @@
     "2d5b6de45562448cd4ddb2010ef4985ca27e147d891f74107ca3e181dade7f34": 1,
     "d3119dab3c1fbc4bbf5f0887fe4669e0d8f8baa3c59338bbcbcca96eee050b76": 1
   },
-  "packages/client/ui-settings-web-search/src/client/WebSearchCard.tsx": {
-    "c0016d688bfa862e5a45b7dfc6b52e1ee83805ad601a48a562e0e5cbb7a434b4": 1
-  },
   "packages/client/ui-shortcuts/src/client/Editor.tsx": {
     "372f2f7e2a2eac9a41b6eed360011c083ff54d6e973efa1c77bf6fd609b767e3": 1,
     "3f0df3c4eb4163bfd14eae221eae666a2a0b4e8d2fc39ca8047a5954237be927": 1,

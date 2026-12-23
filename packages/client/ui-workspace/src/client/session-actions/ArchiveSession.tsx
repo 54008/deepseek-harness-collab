@@ -132,9 +132,7 @@ function activityLine(entry: SessionActivity, t: SessionArchiveConfirmProps['t']
   const plural = n === 1 ? 'one' : 'other'
   switch (entry.kind) {
     case 'turn': return t('archive.confirm.turn')
-    case 'subagent': return t(`archive.confirm.subagents.${plural}`, { n, names })
     case 'job': return t(`archive.confirm.jobs.${plural}`, { n, names })
-    case 'schedule': return t(`archive.confirm.schedules.${plural}`, { n, names })
     default: return t(`archive.confirm.other.${plural}`, { kind: entry.kind, n })
   }
 }

@@ -43,10 +43,6 @@ export function compactionRows(ctx: Context): (sessionId: SessionId) => Compacti
       const event = result.value.records.find(entry => entry.event.seq === summarySeq)?.event
       const text = event && summaryText(event)
       if (text === undefined) return t('message.compaction.notFound')
-      const identity = [address.sessionId]
-      ctx.sidebarRight.openContent('compaction-summary', { summaryMarkdown: text }, {
-        key: JSON.stringify([...identity, summarySeq]),
-      })
       return null
     },
   })

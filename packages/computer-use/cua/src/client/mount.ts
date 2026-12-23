@@ -18,7 +18,6 @@ import { ApplicationApproval, selectApplicationApproval } from './ApplicationApp
 import { FirstUseNotice, selectFirstUseNotice } from './FirstUseNotice.tsx'
 import { appIconResource } from './app-icon-resource.ts'
 import { PermissionController } from './controller.ts'
-import { ComputerUseControl, ComputerUseSettings } from './ComputerUseSettings.tsx'
 import { readNativePlatforms } from './native-provider.ts'
 import { PermissionToast, type CuaPreferences } from './PermissionPanel.tsx'
 import { sessionAppsResource } from './session-apps-resource.ts'
@@ -81,36 +80,8 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
       }, FirstUseNotice))
     })
     const inputForm = ctx.configForms.get<CuaPreferences>('ui-cua')
-    const settings = {
-      ...face,
-      hooks: { ...face.hooks, cuaInputPreference: inputForm },
-      desktopApp: ctx.shortcuts.runtime === 'desktop',
-      setSystemInputBlocked: async (blocked: boolean) => {
-        const saved = await inputForm.set('blockSystemInput', blocked)
-        face.refresh()
-        return saved
-      },
-      setPreviewBlocked: (blocked: boolean) => inputForm.set('blockPreview', blocked),
-      setAnimationsBlocked: (blocked: boolean) => inputForm.set('blockAnimations', blocked),
-    }
     ctx.effect(() => () => controller.dispose())
     ctx.on('connection/reset', () => { if (inputForm.getSnapshot().value?.enabled) face.refresh() })
-    const control = {
-      ...settings,
-      setEnabled: async (enabled: boolean) => {
-        controller.setChanging(true)
-        try { return await inputForm.set('enabled', enabled) }
-        finally { controller.setChanging(false, inputForm.getSnapshot().value?.enabled === true) }
-      },
-      openDetails,
-    }
-    ctx.slots.inject('plugins.item', () => ctx.slots.register({
-      name: 'plugins.item', id: 'ui-cua', order: 50, label: () => t('computerUse'), locale: NS,
-      inject: () => ({ ...settings, chinese: () => ctx.locale.getSnapshot().active === 'zh' }),
-    }, ComputerUseSettings))
-    ctx.slots.inject('plugins.item.control', () => ctx.slots.register({
-      name: 'plugins.item.control', key: 'ui-cua', locale: NS, inject: () => control,
-    }, ComputerUseControl))
     ctx.slots.inject('shell.overlay', () => ctx.slots.register({
       name: 'shell.overlay', id: 'cua-permission-outcome', locale: NS, inject: () => face,
     }, PermissionToast))

@@ -40,8 +40,6 @@
       name: '@deepseek-ai/dsh-workspace'
     - id: session-controller
       name: '@deepseek-ai/dsh-api-session-controller'
-    - id: tool-session-control
-      name: '@deepseek-ai/dsh-tool-session-control'
     - id: tool-session-list
       name: '@deepseek-ai/dsh-tool-session-list'
     - id: session-query

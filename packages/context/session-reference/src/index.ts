@@ -17,7 +17,6 @@ import type { SessionId } from '@deepseek-ai/dsh-session'
 // the live and zero-I/O projection faces discovery labels from.
 import type { ProjectionSnapshot } from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-subagent'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type { SessionRecord, SessionSurfaceSnapshot } from '@deepseek-ai/dsh-session-query'
 import { prepareReferenceOmission, REFERENCE_WARNING } from './spill.ts'
@@ -60,7 +59,7 @@ ${REFERENCE_WARNING}
 const PROMPT_SUFFIX = '\n</referenced-sessions>'
 
 /** Projection keys a discovery label is answered from. */
-const LABEL_KEYS = ['title', 'subagent'] as const
+const LABEL_KEYS = ['title'] as const
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -274,13 +273,10 @@ export class SessionReferenceResolver extends TypertRemoteService {
       // A stopped label unit fails the listing as its own fold did.
       if (snapshot !== undefined && 'error' in snapshot) throw snapshot.error
       const label = titleOf(snapshot) ?? item.record.header.id
-      const subagent = snapshot?.values.subagent
       return {
         ...item,
         label,
-        displayTitle: subagent === undefined || subagent === null
-          ? label
-          : subagent.label ?? label,
+        displayTitle: label,
       }
     })
   }

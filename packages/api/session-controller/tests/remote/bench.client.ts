@@ -22,7 +22,7 @@ export async function sessionBench(
 ): Promise<Session> {
   mock.load(sessionWorld)
   const client = await start()
-  const session = new Session(sessionId, client.ctx.remote, options)
+  const session = new Session(sessionId, client.ctx.remote as unknown as ConstructorParameters<typeof Session>[1], options)
   onTestFinished(() => session.dispose())
   return session
 }
