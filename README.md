@@ -11,7 +11,7 @@ The collaboration layer dispatches calls into the original Harness services. It 
 - `pwsh` and `pwsh_persistent` on Windows
 - `bash` and `bash_persistent` on POSIX hosts
 - jobs, job output, and job cancellation
-- permissions, user questions, LSP, Office skills, web search, subagents, teams, and schedules when their profile dependencies are enabled
+- permissions, user questions, LSP, web search, jobs, and persistent terminals when their profile dependencies are enabled
 
 ## Quick start
 
@@ -35,7 +35,7 @@ The full procedure is in [docs/installation.md](docs/installation.md). Chinese i
 pnpm install
 pnpm typecheck
 pnpm run build:lib
-pnpm run build:lan-host-exe -- --compress GZip
+pnpm run build:collab-host -- --compress GZip
 node scripts/check-lan-mcp.mjs .\dist-exe\dsh-collab-host.exe
 ```
 

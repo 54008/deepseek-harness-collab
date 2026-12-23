@@ -140,11 +140,11 @@ describe('default product isolation', () => {
 
   it('keeps the experimental collaboration bundle available only through its standalone profile', () => {
     const root = fixture()
-    const name = '@deepseek-ai/dsh-agent-collab-mcp'
-    write(root, 'packages/experimental/agent-collab-mcp/package.json', {
+    const name = '@deepseek-ai/dsh-collab-host'
+    write(root, 'packages/collab-host/package.json', {
       name, dsh: { bundle: { patch: './cordis.patch.yml' } },
     })
-    write(root, 'packages/experimental/agent-collab-mcp/cordis.patch.yml', [{ name }])
+    write(root, 'packages/collab-host/cordis.patch.yml', [{ name }])
     manifest(root, 'apps/cli/package.json', { dependencies: { [core]: 'workspace:^', [name]: 'workspace:*' } })
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${base}'] }, 'collab-mcp': { bundles: ['${name}'] } }\n`
       + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\n`)

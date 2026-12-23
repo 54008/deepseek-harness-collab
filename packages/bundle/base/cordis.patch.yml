@@ -13,14 +13,6 @@
 # driven); the grouping is for readers.
 
 - insert:
-    - id: tool-plugin-manager
-      name: '@deepseek-ai/dsh-plugin-manager/tools'
-      disabled: true
-
-    - id: plugin-manager
-      name: '@deepseek-ai/dsh-plugin-manager'
-      disabled: !!js "!ctx.get('profileContext')"
-
     - id: timer
       name: '@deepseek-ai/cordis-plugin-timer'
 
@@ -305,49 +297,6 @@
     # independent, so it follows whichever compaction service this leaf mounts.
     - id: command-compact
       name: '@deepseek-ai/dsh-command-compact'
-
-    - id: subagent
-      name: '@deepseek-ai/dsh-subagent'
-
-    - id: agent-team
-      name: '@deepseek-ai/dsh-agent-team'
-      config:
-        maxTasks: 256
-
-    - id: tool-agent-team
-      name: '@deepseek-ai/dsh-tool-agent-team'
-
-    - id: subagent-spawn-in-process
-      name: '@deepseek-ai/dsh-subagent-spawn-in-process'
-      config:
-        providerName: spawn
-
-    - id: subagent-fork-in-process
-      name: '@deepseek-ai/dsh-subagent-fork-in-process'
-      config:
-        providerName: fork
-
-    # Continuable background children are selected per delegation tool. The
-    # separately loaded follow-up tool registers the one global `send_message`.
-    - id: tool-subagent-control
-      name: '@deepseek-ai/dsh-tool-subagent-control'
-      config:
-        interrupt: false
-
-    - id: tool-subagent
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent
-
-    # Fork omits model-selection arguments for KV Cache reuse. Parent and child
-    # share the messaging tools; return guidance follows the inherited history.
-    # See packages/subagent/tool-subagent/README.md.
-    - id: tool-subagent-fork
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: fork
-        toolName: subagent_fork
 
     - id: ptc-runtime
       name: '@deepseek-ai/dsh-ptc-runtime-node'

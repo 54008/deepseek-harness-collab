@@ -1,13 +1,11 @@
 /** Rows for the More menus of the left sidebar, Conversation View tabs, and right-sidebar guide. */
 import type { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import { EntryMenuContent, type EntryMenuInjected, type EntryRegion } from './EntryMenuContent.tsx'
 import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
@@ -19,7 +17,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-/** Services used by the menu rows' footer actions; the optional `pluginNavigation` shows the discovery row while present. */
+/** Services used by the menu rows' footer actions. */
 export const inject = ['slots', 'locale', 'uiWorkspace']
 
 /**
@@ -30,20 +28,8 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register('entryCustomization', { en, zh, ja, es, fr, de, ru, pt }))
   const t = ctx.locale.bind('entryCustomization')
   // The Plugins page provides its navigation only while the current Peer may use it.
-  const pluginNavigation = createSnapshotStore(false)
-  ctx.inject(['pluginNavigation'], (scope: Context) => {
-    scope.effect(() => {
-      pluginNavigation.set(true)
-      return () => { pluginNavigation.set(false) }
-    }, 'entry-customization: plugin navigation presence')
-  })
   const injected = (region: EntryRegion): EntryMenuInjected => ({
     region,
-    hooks: { pluginNavigation },
-    browsePlugins: () => {
-      ctx.get('productAnalytics')?.track('more_menu_item_click', { region, action: 'browse_plugins' })
-      ctx.get('pluginNavigation')?.openList()
-    },
     createPlugin: () => {
       ctx.get('productAnalytics')?.track('more_menu_item_click', { region, action: 'create_plugin' })
       ctx.uiWorkspace.startSession(undefined, {

@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/collab-host/README.md
+/:
+  en: f0b3b192423e22c0
+  zh: 167d61ad099cd1d3
+/deepseek-ai-dsh-collab-host:
+  en: a5a3bd4b4ed2a314
+  zh: d58d2b044cd5539a
+/deepseek-ai-dsh-collab-host/summary:
+  en: 7514a6d9e2e801a4
+  zh: 12673c3641f44ddf
+/deepseek-ai-dsh-collab-host/table-of-contents:
+  en: e7af9330b97b87af
+  zh: 2d87b4ec6f97bfd7
+/deepseek-ai-dsh-collab-host/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-collab-host/use-this-package/start-b-on-windows:
+  en: f8ff69bb40fff8f1
+  zh: 495eaca9154fc8ad
+/deepseek-ai-dsh-collab-host/use-this-package/connect-a:
+  en: ec5a603843c14484
+  zh: 69b3fbf73296fd6c
+/deepseek-ai-dsh-collab-host/use-this-package/native-tools-and-prerequisites:
+  en: 88e28a2ddc9bb9ee
+  zh: 0de30188dcda5210
+/deepseek-ai-dsh-collab-host/remote-only-policy:
+  en: 5462e8717c04748a
+  zh: 3d33e4c07e80376c
+/deepseek-ai-dsh-collab-host/understand-the-implementation:
+  en: 07772ade6f4408b3
+  zh: 677b290044eb5f20
+/deepseek-ai-dsh-collab-host/understand-the-implementation/build-and-verify:
+  en: dbe97a56f9130992
+  zh: 3744a941a12257c2
+/deepseek-ai-dsh-collab-host/understand-the-implementation/a-side-shared-directory:
+  en: eb6b082254350d86
+  zh: af52df8751149546
+/deepseek-ai-dsh-collab-host/further-exploration:
+  en: 5dd122833f7ae057
+  zh: 05cfda5f62b9107b
+/deepseek-ai-dsh-collab-host/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-collab-host/model-experience/external-harness-model:
+  en: 75ba5b40dac5fdbc
+  zh: 9d7692ed0598b225
+/deepseek-ai-dsh-collab-host/model-experience/external-harness-model/what-the-model-sees:
+  en: 33fa5d657ec78d15
+  zh: 75d0dd98737dbeb3
+/deepseek-ai-dsh-collab-host/model-experience/external-harness-model/token-effect:
+  en: 4cb1ae3c25878d95
+  zh: 0b661c45b338eca0
+/deepseek-ai-dsh-collab-host/model-experience/external-harness-model/kv-cache-effect:
+  en: 87c33e0d49410eb1
+  zh: a6bc5c239cb1cf04
+/deepseek-ai-dsh-collab-host/known-limitations-and-deferred-work:
+  en: d7f8dadafb840bcf
+  zh: 56afb876f9e343df
+/deepseek-ai-dsh-collab-host/known-limitations-and-deferred-work/dev-note:
+  en: 8d48e584f42a1249
+  zh: a0cde67dcfd83160

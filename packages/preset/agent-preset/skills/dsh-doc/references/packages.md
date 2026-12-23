@@ -209,7 +209,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepseek-ai/dsh-agent-collab-mcp` | yes | MCP projection of DeepSeek Harness native execution-host tools over SSH or a private LAN room |
+| `@deepseek-ai/dsh-collab-host` | yes | MCP projection of DeepSeek Harness native execution-host tools over SSH or a private LAN room |
 | `@deepseek-ai/dsh-exec-host` | yes | Runs tool-owned functions in provider-managed execution processes, with calls back to host handlers |
 | `@deepseek-ai/dsh-exec-host-local` | yes | Local execution host provider using a managed Node process |
 | `@deepseek-ai/dsh-exec-host-policy` | yes | Limits the tool calls of a Session to the execution hosts added for it and lets the model switch among them |

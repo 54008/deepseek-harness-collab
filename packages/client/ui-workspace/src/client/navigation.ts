@@ -15,7 +15,6 @@ import type {
 import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
 import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
 import type {
   IWorkspaces, WorkspaceId, WorkspaceSnapshot, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
@@ -29,7 +28,7 @@ import type { WorkspaceViewStoreActions } from './stores.ts'
 
 interface MainSelection {
   readonly sessionId?: SessionId
-  readonly subagentAddress?: SubagentAddress
+  readonly subagentAddress?: ReturnType<ISessions['subagentAddress']>
 }
 
 /** Content preparation and Agent preset for the Session a Workspace flow opens. */

@@ -39,14 +39,6 @@ interface DumpConfigSchemaInvocation {
   patches: string[]
 }
 
-/** Manage a profile's plugins: forward `args` to pnpm inside the profile directory. */
-interface PluginInvocation {
-  mode: 'plugin'
-  profile: string
-  /** Raw pnpm arguments, verbatim. */
-  args: string[]
-}
-
 /**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
@@ -58,7 +50,7 @@ interface ExitInvocation {
 }
 
 /** The resolved `dsh` invocation. */
-export type DshInvocation = ProfileInvocation | DumpConfigInvocation | DumpConfigSchemaInvocation | PluginInvocation | ExitInvocation
+export type DshInvocation = ProfileInvocation | DumpConfigInvocation | DumpConfigSchemaInvocation | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
 interface BootOptions {
@@ -90,7 +82,6 @@ Examples:
   dsh tui --patch ./extra.yml               boot a custom profile with one extra overlay
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
-  dsh plugin --profile tui add <package>    install a plugin into the tui profile
 `
 
 /**
@@ -145,7 +136,7 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
   program
     .name('dsh')
     .version(version, '-V, --version', 'output the version number')
-    .usage('[--profile] <name> [options] [app-args...]\n       dsh plugin --profile <name> <pnpm-args...>')
+    .usage('[--profile] <name> [options] [app-args...]')
     .description('dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch layers under your own overrides.')
     .addHelpText('after', HELP_EXAMPLES)
     .exitOverride()
@@ -176,25 +167,8 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
       resolved = resolveBoot(program, profile, options, args)
     })
 
-  if (first === 'plugin') {
-    const plugin = program.command('plugin').description('manage a profile\'s plugins by forwarding the remaining arguments to pnpm in the profile directory')
-    plugin
-      // Commander copies the launcher's disabled help option into subcommands. The
-      // forwarder restores its own help and stops reading options at forwarded pnpm input.
-      .helpOption('-h, --help', 'show this help')
-      .passThroughOptions()
-      .requiredOption('--profile <name>', 'the profile whose plugins to manage (initialized on first use)', selectProfile)
-      .allowUnknownOption()
-      .argument('[args...]', 'pnpm arguments, forwarded verbatim (add <pkg>, remove <pkg>, why <pkg>, ...)')
-      .action((args: string[], options: { profile: string }) => {
-        if (options.profile === '') program.error('error: --profile needs a name')
-        if (args.length === 0) program.error('error: plugin needs pnpm arguments to forward (e.g. add <package>)')
-        resolved = { mode: 'plugin', profile: options.profile, args }
-      })
-  }
-
   try {
-    const expanded = first !== undefined && !first.startsWith('-') && first !== 'plugin'
+    const expanded = first !== undefined && !first.startsWith('-')
       ? ['--profile', ...argv]
       : argv
     program.parse(expanded, { from: 'user' })

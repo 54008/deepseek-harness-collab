@@ -64,9 +64,6 @@
       "path": "../../session/session-turn-outline"
     },
     {
-      "path": "../../subagent/subagent"
-    },
-    {
       "path": "../connection/tsconfig.client.json"
     },
     {
@@ -94,9 +91,6 @@
       "path": "../ui-session"
     },
     {
-      "path": "../ui-sidebar-browser/tsconfig.client.json"
-    },
-    {
       "path": "../ui-sidebar-right"
     },
     {
@@ -107,9 +101,6 @@
     },
     {
       "path": "../ui-workspace/tsconfig.client.json"
-    },
-    {
-      "path": "../ui-sidebar-documentpreview/tsconfig.client.json"
     },
     {
       "path": "../ui-input-trigger"

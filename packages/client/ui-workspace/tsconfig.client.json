@@ -58,13 +58,7 @@
       "path": "../../core/session"
     },
     {
-      "path": "../../subagent/subagent"
-    },
-    {
       "path": "../../jobs/jobs"
-    },
-    {
-      "path": "../../schedule/schedule"
     },
     {
       "path": "../ui-sidebar"

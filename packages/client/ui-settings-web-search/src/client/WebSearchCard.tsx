@@ -8,7 +8,6 @@
  */
 
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   Button, IconChevronDownOutlineRegular, Menu, SettingsForm, SettingsSecretField, SettingsValueField, Tag,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'

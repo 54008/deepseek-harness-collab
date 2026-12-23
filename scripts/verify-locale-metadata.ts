@@ -1,7 +1,7 @@
 /** Check shipped-language coverage of package metadata and plugin templates without loading plugins. */
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { basename, posix, join, resolve } from 'node:path'
-import { detailPath } from '../packages/util/plugin-detail/src/document.ts'
+import { detailPath } from './detail-path.ts'
 import { PRODUCT_PACKAGE_POLICY } from './product-package-policy.ts'
 import { SHIPPED_LOCALE_IDS, localeTokens, hasInvisibleLocaleCharacters } from './shipped-locales.ts'
 import { collectConfigCatalog } from './gen-config-catalog.ts'

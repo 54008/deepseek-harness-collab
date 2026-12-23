@@ -1,0 +1,33 @@
+{
+  "name": "@deepseek-ai/dsh-collab-shared-fs",
+  "private": true,
+  "description": "Cross-platform shared directory RPC and local WebDAV bridge for DSH collaboration",
+  "version": "0.3.0-rc.4",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1"
+  }
+}

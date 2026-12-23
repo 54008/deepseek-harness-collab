@@ -252,7 +252,7 @@ describe('experimental workspace constraints', () => {
   it('allows the dsh installation to carry the experimental bundle of an official standalone profile', () => {
     const name = STANDALONE_PROFILE_BUNDLES[0]!
     const standalone = {
-      dir: 'packages/experimental/agent-collab-mcp',
+      dir: 'packages/collab-host',
       manifest: { name },
     } satisfies WorkspaceManifest
     const installation = {

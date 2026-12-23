@@ -55,10 +55,10 @@ describe('shipped MCP resource composition', () => {
       ], message => warnings.push(message))
 
       expect(profile.layers.map(layer => layer.packageName)).toEqual([
-        name === 'cua-mcp' ? '@deepseek-ai/dsh-cua-mcp' : '@deepseek-ai/dsh-agent-collab-mcp',
+        name === 'cua-mcp' ? '@deepseek-ai/dsh-cua-mcp' : '@deepseek-ai/dsh-collab-host',
       ])
       expect(profile.skippedBundles).toEqual([])
-      const serverPackage = name === 'cua-mcp' ? '@deepseek-ai/dsh-cua-mcp' : '@deepseek-ai/dsh-agent-collab-mcp'
+      const serverPackage = name === 'cua-mcp' ? '@deepseek-ai/dsh-cua-mcp' : '@deepseek-ai/dsh-collab-host'
       expect(rows.filter(row => row.name === serverPackage).map(row => row.id)).toEqual([name])
       expect(rows.filter(row => row.name === resourcePackage || row.name === '@deepseek-ai/dsh-mcp-client')).toEqual([])
       const ids = rows.flatMap(row => typeof row.id === 'string' ? [row.id] : [])

@@ -12,9 +12,6 @@
       "path": "../../core/agent"
     },
     {
-      "path": "../../team/agent-team"
-    },
-    {
       "path": "../../util/text-search"
     },
     {
@@ -71,8 +68,5 @@
     {
       "path": "../product-analytics/tsconfig.client.json"
     },
-    {
-      "path": "../../subagent/subagent"
-    }
   ]
 }

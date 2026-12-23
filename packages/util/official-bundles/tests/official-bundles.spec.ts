@@ -8,7 +8,7 @@ import {
 
 describe('Official catalogs', () => {
   it('offers exactly the two native subagent integrations on demand', () => {
-    expect(ON_DEMAND_BUNDLES).toEqual(['@deepseek-ai/dsh-subagent-claude-code', '@deepseek-ai/dsh-subagent-codex'])
+    expect(ON_DEMAND_BUNDLES).toEqual([])
   })
 
   it.each([
@@ -34,7 +34,7 @@ describe('Shipped profile templates', () => {
       web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
       headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
       'cua-mcp': { bundles: ['@deepseek-ai/dsh-cua-mcp'] },
-      'collab-mcp': { bundles: ['@deepseek-ai/dsh-agent-collab-mcp'] },
+      'collab-mcp': { bundles: ['@deepseek-ai/dsh-collab-host'] },
     })
   })
 
@@ -46,7 +46,7 @@ describe('Shipped profile templates', () => {
   })
 
   it('keeps experimental standalone bundles in their explicit profile set', () => {
-    expect(STANDALONE_PROFILE_BUNDLES).toEqual(['@deepseek-ai/dsh-agent-collab-mcp'])
+    expect(STANDALONE_PROFILE_BUNDLES).toEqual(['@deepseek-ai/dsh-collab-host'])
     for (const name of STANDALONE_PROFILE_BUNDLES) {
       expect(PROFILE_TEMPLATES['collab-mcp'].bundles).toContain(name)
       expect(OPTIONAL_BUNDLES).not.toContain(name)

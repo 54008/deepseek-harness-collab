@@ -21,13 +21,13 @@ export const PROFILE_TEMPLATES = {
     bundles: ['@deepseek-ai/dsh-cua-mcp'],
   },
   'collab-mcp': {
-    bundles: ['@deepseek-ai/dsh-agent-collab-mcp'],
+    bundles: ['@deepseek-ai/dsh-collab-host'],
   },
 } as const satisfies Record<string, ProfileTemplate>
 
 /** Experimental bundles carried only to launch an explicit standalone profile. */
 export const STANDALONE_PROFILE_BUNDLES = [
-  '@deepseek-ai/dsh-agent-collab-mcp',
+  '@deepseek-ai/dsh-collab-host',
 ] as const satisfies readonly string[]
 
 /**
@@ -65,8 +65,6 @@ export const OPTIONAL_BUNDLES = [] as const satisfies readonly string[]
 
 /** Public DSH release members available through the ordinary on-demand bundle installer. */
 export const ON_DEMAND_BUNDLES = [
-  '@deepseek-ai/dsh-subagent-claude-code',
-  '@deepseek-ai/dsh-subagent-codex',
 ] as const satisfies readonly string[]
 
 /**

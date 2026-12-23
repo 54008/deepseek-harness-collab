@@ -21,7 +21,7 @@ DeepSeek Harness 双机协同 · Windows x64 房主
 
 $env:DSH_COLLAB_ROOM_URL = 'http://<B的局域网IP>:39875/mcp'
 $env:DSH_COLLAB_ROOM_CODE = '<B窗口显示的房间码>'
-pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+pnpm dsh --profile web --patch packages/collab-host/cordis.lan-client.patch.yml
 
 使用其他 MCP 客户端时，选择 Streamable HTTP，URL 填 B 显示的完整 /mcp 地址。
 请求头名称为 Authorization，值为 Bearer 加一个空格再加房间码。A 不需要启动房主程序。
@@ -44,4 +44,4 @@ terminal_open 使用 {"type":"shell"}。加载 skill 的 {"name":"office"} 后�
 Web 搜索和需要模型回复的子代理、定时任务使用 B 自己的 DEEPSEEK_API_KEY。普通命令无需密钥。
 DSH_COLLAB_CUA 默认是 "0"。只有需要桌面协助时才改为 "1" 并重启，应用访问仍需原生授权。
 Office 脚本可使用项目的 Python。已配置 DSH_PRIMARY_RUNTIME 时还可使用 load_workspace_dependencies。
-语言服务器配置使用 DSH_COLLAB_LSP_SERVERS。详细说明请看仓库中 agent-collab-mcp 的 README.zh.md。
+语言服务器配置使用 DSH_COLLAB_LSP_SERVERS。详细说明请看仓库中 collab-host 的 README.zh.md。

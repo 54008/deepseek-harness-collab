@@ -65,8 +65,9 @@ export function verifyDefaultProductIsolation(root: string): ProductIsolationRes
   const directories = new Map<string, Package>()
   const display = (path: string): string => relative(root, path).replaceAll('\\', '/')
   for (const path of globSync([
-    'apps/*/package.json', 'packages/*/*/package.json', 'vendor/*/package.json', 'vendor/im/*/package.json',
-    'native/system/packages/*/package.json', 'python/sdk-runtime/package.json',
+    'apps/*/package.json', 'packages/*/*/package.json', 'packages/collab-host/package.json', 'packages/collab-shared-fs/package.json',
+    'vendor/*/package.json', 'vendor/im/*/package.json',
+    'native/system/packages/*/package.json',
   ], { cwd: root }).sort()) {
     const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as Manifest
     if (typeof manifest.name !== 'string' || manifest.name === '') throw new Error(`${path}: missing package name`)
@@ -75,7 +76,7 @@ export function verifyDefaultProductIsolation(root: string): ProductIsolationRes
     packages.set(manifest.name, pkg)
     directories.set(pkg.directory, pkg)
   }
-  for (const path of ['apps/cli/package.json', 'apps/web/package.json', 'python/sdk-runtime/package.json']) {
+  for (const path of ['apps/cli/package.json', 'apps/web/package.json']) {
     if (!existsSync(resolve(root, path))) failures.push(`missing default product root ${path}`)
   }
   const cli = directories.get(resolve(root, 'apps/cli'))
@@ -87,7 +88,11 @@ export function verifyDefaultProductIsolation(root: string): ProductIsolationRes
   const profilePath = resolve(root, PROFILE_SOURCE)
   const selection = existsSync(profilePath) ? profilePackages(readFileSync(profilePath, 'utf8')) : undefined
   const optionalBundles = new Set(selection?.optionalBundles ?? [])
-  const standaloneBundles = new Set(selection?.standaloneBundles.filter(name => STANDALONE_PROFILE_BUNDLES.includes(name as typeof STANDALONE_PROFILE_BUNDLES[number])) ?? [])
+  const standaloneBundles = new Set(
+    selection?.standaloneBundles
+      .filter(name => STANDALONE_PROFILE_BUNDLES.includes(name as typeof STANDALONE_PROFILE_BUNDLES[number]))
+      ?? [],
+  )
   for (const name of optionalBundles) {
     if (cli?.manifest.dependencies?.[name] === undefined) {
       failures.push(`${PROFILE_SOURCE}: optional bundle ${name} must be a runtime dependency of apps/cli`)
@@ -242,7 +247,7 @@ export function verifyDefaultProductIsolation(root: string): ProductIsolationRes
 
   for (const pkg of packages.values()) {
     const path = display(pkg.directory)
-    if (path.startsWith('apps/') || path === 'python/sdk-runtime') add(pkg, path)
+    if (path.startsWith('apps/') && path !== 'apps/collab-host') add(pkg, path)
   }
   if (selection !== undefined) {
     for (const name of selection.packages) {

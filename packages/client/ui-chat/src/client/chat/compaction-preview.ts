@@ -1,7 +1,5 @@
 /** Session-bound Markdown previews for manual and automatic compaction rows. */
 import type { Context } from '@deepseek-ai/cordis'
-import type { SessionAddress } from '@deepseek-ai/dsh-api-session-controller/types'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { NS } from '../locale.ts'
@@ -15,7 +13,7 @@ export function compactionRows(ctx: Context): (sessionId: SessionId) => Compacti
   const compactionPreview = createSnapshotStore(false)
   const t = ctx.locale.bind(NS)
   let lifetime: AbortController | undefined
-  ctx.inject(['documentPreviews'], scope => scope.effect(() => {
+  ctx.effect(() => {
     const controller = new AbortController()
     lifetime = controller
     compactionPreview.set(true)
@@ -24,13 +22,12 @@ export function compactionRows(ctx: Context): (sessionId: SessionId) => Compacti
       lifetime = undefined
       compactionPreview.set(false)
     }
-  }))
+  }, 'ui-chat: compaction preview')
   return sessionId => ({
     hooks: { compactionPreview },
     async openCompaction(summarySeq, signal) {
       if (lifetime === undefined) return null
-      const child = ctx.sessions.subagentAddress(sessionId)
-      const address: SessionAddress = child === undefined ? { kind: 'session', sessionId } : { kind: 'subagent', ...child }
+      const address = { kind: 'session' as const, sessionId }
       const active = AbortSignal.any([signal, lifetime.signal])
       const cancelled = (): boolean => active.aborted
       if (cancelled()) return null
@@ -46,7 +43,7 @@ export function compactionRows(ctx: Context): (sessionId: SessionId) => Compacti
       const event = result.value.records.find(entry => entry.event.seq === summarySeq)?.event
       const text = event && summaryText(event)
       if (text === undefined) return t('message.compaction.notFound')
-      const identity = address.kind === 'session' ? [address.sessionId] : [address.parentSessionId, address.childSessionId, address.mode]
+      const identity = [address.sessionId]
       ctx.sidebarRight.openContent('compaction-summary', { summaryMarkdown: text }, {
         key: JSON.stringify([...identity, summarySeq]),
       })

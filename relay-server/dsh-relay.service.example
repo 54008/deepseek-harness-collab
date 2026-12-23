@@ -1,0 +1,16 @@
+[Unit]
+Description=DeepSeek Harness collaboration relay
+After=network.target
+
+[Service]
+ExecStart=/opt/dsh-relay/dsh-relay -listen 127.0.0.1:8443
+Environment=GOMEMLIMIT=64MiB
+Environment=GOGC=50
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

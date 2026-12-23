@@ -15,7 +15,7 @@ kind: "package-group"
 
 | 包 | 作用 |
 |---|---|
-| [`agent-collab-mcp`](agent-collab-mcp/README.zh.md) | 控制已加入主机的局域网房间 MCP 桥接 |
+| [`collab-host`](collab-host/README.zh.md) | 控制已加入主机的局域网房间 MCP 桥接 |
 | [`exec-host`](exec-host/README.zh.md) | 执行主机协议与守护进程 |
 | [`exec-host-local`](exec-host-local/README.zh.md) | 本地执行主机提供方 |
 | [`exec-host-policy`](exec-host-policy/README.zh.md) | 执行主机策略与能力检查 |

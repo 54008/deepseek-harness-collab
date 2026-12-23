@@ -11,7 +11,6 @@
     "src/types.ts"
   ],
   "references": [
-    { "path": "../../team/agent-team" },
     { "path": "../../client/product-analytics/tsconfig.client.json" },
     {
       "path": "../../../vendor/cordis"
@@ -41,9 +40,6 @@
       "path": "../../core/session-store"
     },
     {
-      "path": "../../schedule/schedule"
-    },
-    {
       "path": "../../host/plugin-inventory"
     },
     {
@@ -60,9 +56,6 @@
     },
     {
       "path": "../../settings/settings"
-    },
-    {
-      "path": "../../subagent/subagent"
     },
     {
       "path": "../../interaction/user-approval"
@@ -92,19 +85,10 @@
       "path": "../terminal-controller/tsconfig.client.json"
     },
     {
-      "path": "../../boot/plugin-manager"
-    },
-    {
       "path": "../../mcp/mcp-manager"
     },
     {
-      "path": "../../boot/plugin-market"
-    },
-    {
       "path": "../../interaction/action-cards"
-    },
-    {
-      "path": "../../document/office-kit"
     },
     {
       "path": "../../web/web"

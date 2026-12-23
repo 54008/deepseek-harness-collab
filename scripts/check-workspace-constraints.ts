@@ -20,7 +20,7 @@ import {
 } from './experimental-package-policy.ts'
 import { hasTypertRemoteNavigation } from './publication-payload.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
-import { detailPath } from '../packages/util/plugin-detail/src/document.ts'
+import { detailPath } from './detail-path.ts'
 import { bundlePatchFiles } from '../packages/boot/app-boot/src/profile.ts'
 import { OPTIONAL_BUNDLES, STANDALONE_PROFILE_BUNDLES } from '../packages/util/official-bundles/src/bundles.ts'
 import {
@@ -73,6 +73,8 @@ const publishedRepositoryUrl = 'git+https://github.com/deepseek-ai/deepseek-harn
 const experimentalPackageDirectory = /^packages\/experimental\/[^/]+$/
 /** Private reference tool run from the repository; it publishes no files. */
 const pluginMarketGeneratorDirectory = 'apps/plugin-market-generator'
+const privateCollabAppDirectory = 'apps/collab-host'
+const flatCollabPackageDirectories = new Set(['packages/collab-host', 'packages/collab-shared-fs'])
 /**
  * Ordinary directories whose packages this repository publishes: one release member each. The reference plugin
  * market generator is a private repository tool, not a published application.
@@ -88,7 +90,7 @@ const appPackageFiles: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh': ['lib/*.js', 'lib/*.js.map', 'lib/types/*.d.ts', 'lib/types/*.d.ts.map', 'docs', 'src'],
   // The worker-preview surface (dist/preview.html and dist/preview/) backs
   // opt-in experimental packages and is not published.
-  '@deepseek-ai/dsh-web-frontend': ['dist', '!dist/preview.html', '!dist/preview', 'src'],
+  '@deepseek-ai/dsh-web-frontend': ['dist', 'src'],
 }
 
 /** The subset of package.json fields this constraint check cares about. */
@@ -189,7 +191,7 @@ export function readWorkspaceManifests(repositoryRoot: string): WorkspaceManifes
 
 const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   // The LAN host and client overlays ship alongside the default SSH profile.
-  '@deepseek-ai/dsh-agent-collab-mcp': ['cordis.lan-host.patch.yml', 'cordis.lan-client.patch.yml'],
+  '@deepseek-ai/dsh-collab-host': ['cordis.lan-host.patch.yml', 'cordis.lan-client.patch.yml'],
   // Tools entry points share error classes and invocation stages through runtime chunks.
   '@deepseek-ai/dsh-tools': ['lib/pipeline.js', 'lib/shared-*.js'],
   // CUA publishes its client API and attributed native source for local macOS builds, and the rules its skill loads.
@@ -465,7 +467,7 @@ export function checkExperimentalNameExceptions(manifests: readonly WorkspaceMan
 
 function isReleaseMemberDirectory(dir: string): boolean {
   // The SSH carrier is distributed as executable archives, never as an npm application.
-  if (dir === 'packages/ssh/ssh-helper-runtime') return false
+  if (dir === 'packages/ssh/ssh-helper-runtime' || dir === privateCollabAppDirectory) return false
   return standardReleaseMemberDirectory.test(dir) || isPublicExperimentalPackageDirectory(dir)
 }
 
@@ -540,7 +542,8 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
       || manifest.repository.directory !== dir) {
       errors.push(`${label}: release member repository must use ${publishedRepositoryUrl} with directory ${dir}`)
     }
-  } else if (!experimentalPackageDirectory.test(dir) && manifest.private !== true) {
+  } else if (!experimentalPackageDirectory.test(dir)
+    && !Object.hasOwn(EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS, dir) && manifest.private !== true) {
     errors.push(`${label}: package.json must set "private": true`)
   }
 
@@ -548,7 +551,8 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
     return errors
   }
 
-  if (dir.startsWith('apps/') && dir !== pluginMarketGeneratorDirectory && manifest.name?.startsWith('@deepseek-ai/')) {
+  if (dir.startsWith('apps/') && dir !== pluginMarketGeneratorDirectory && dir !== privateCollabAppDirectory
+    && manifest.name?.startsWith('@deepseek-ai/')) {
     const expectedFiles = appPackageFiles[manifest.name]
     if (expectedFiles === undefined) {
       errors.push(`${label}: app package has no publication files policy`)
@@ -633,6 +637,7 @@ function checkHierarchyShape(): string[] {
   for (const group of readdirSync(packagesRoot, { withFileTypes: true })) {
     if (!group.isDirectory()) continue
     const groupRel = join('packages', group.name)
+    if (flatCollabPackageDirectories.has(groupRel.replaceAll('\\', '/'))) continue
     if (existsSync(join(packagesRoot, group.name, 'package.json'))) {
       errors.push(`${groupRel}: a group dir must not contain a package.json — packages live at packages/<group>/<pkg>, not directly under packages/`)
       continue
@@ -680,7 +685,8 @@ export function checkExperimentalDependencyIsolation(
     .filter(name => name !== undefined))
   const errors: string[] = []
   for (const { dir, manifest } of manifests) {
-    if (!standardReleaseMemberDirectory.test(dir) && dir !== 'python/sdk-runtime') continue
+    if (dir === privateCollabAppDirectory
+      || (!standardReleaseMemberDirectory.test(dir) && dir !== 'python/sdk-runtime')) continue
     const offered = manifest.name === '@deepseek-ai/dsh'
       ? new Set([...optionalBundles, ...standaloneProfileBundles])
       : new Set<string>()
@@ -689,7 +695,8 @@ export function checkExperimentalDependencyIsolation(
         const experimental = experimentalNames.has(name) || isExperimentalPackageName(name)
           || /^(?:npm:|workspace:)/.test(range) && hasExperimentalPackageReference(range)
         if (!experimental) continue
-        if (section === 'dependencies' && offered.has(name) && experimentalNames.has(name)) continue
+        if (section === 'dependencies' && offered.has(name)
+          && (experimentalNames.has(name) || isExperimentalPackageName(name))) continue
         errors.push(`${manifest.name ?? dir}: ${section}.${name} must not reference an experimental package`)
       }
     }

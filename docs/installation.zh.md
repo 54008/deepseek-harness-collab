@@ -38,7 +38,7 @@ Authorization: Bearer <房间码>
 ```powershell
 $env:DSH_COLLAB_ROOM_URL = 'http://192.168.1.6:39875/mcp'
 $env:DSH_COLLAB_ROOM_CODE = '<房间码>'
-pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+pnpm dsh --profile web --patch packages/collab-host/cordis.lan-client.patch.yml
 ```
 
 A 端工具名称会带有 MCP 服务器前缀。常见示例是 `mcp__collab__pwsh`、`mcp__collab__read` 和 `mcp__collab__job_output`。
@@ -53,3 +53,21 @@ A 端工具名称会带有 MCP 服务器前缀。常见示例是 `mcp__collab__p
 4. `mcp__collab__pwsh`，参数 `Remove-Item .\临时文件名`
 
 如果 `pwsh` 不可用，先确认 B 端是 Windows 发行包，并且压缩包已完整解压。Windows B 端不依赖 POSIX `bash`。
+
+## WAN 中转
+
+B 端菜单可以把网络模式切换为 `wan`。填入中转 WebSocket 地址、房间 ID 和至少 32 个字符的中转密钥后保存并重启。B 端会主动连接中转服务，A 端通过中转 MCP URL 访问房间。中转服务只保存内存中的连接，不保存 MCP 内容。
+
+## 共享文件目录
+
+A 端通过 `DSH_COLLAB_SHARED_FS_SHARES` 配置共享目录。例如：
+
+```powershell
+$env:DSH_COLLAB_SHARED_FS_SHARES = '[{"id":"repo","alias":"repo","rootPath":"D:/projects/demo","mode":"read-only"}]'
+$env:DSH_COLLAB_SHARED_FS_BIND = '0.0.0.0'
+$env:DSH_COLLAB_SHARED_FS_PORT = '39876'
+$env:DSH_COLLAB_SHARED_FS_TOKEN = '请使用随机的32字符以上密钥'
+pnpm dsh --profile collab-mcp --patch packages/collab-host/cordis.patch.yml
+```
+
+启动输出中的 URL 和令牌填入 B 端控制菜单。B 端的 `shared_fs_*` 工具会直接访问 A 端目录。写入工具的数据参数是 base64 编码，单个 RPC 分块最多 512 KiB。`read-only` 模式由 A 端强制执行，B 端不能绕过。

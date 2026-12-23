@@ -10,7 +10,7 @@
     <ul><li>URL 使用 B 端窗口显示的 <code>/mcp</code> 地址。</li><li>请求头名称是 <code>Authorization</code>。</li><li>请求头值是 <code>Bearer</code> 加一个空格，再加房间码。</li></ul>
     <pre><code>$env:DSH_COLLAB_ROOM_URL = 'http://&lt;B局域网IP&gt;:39875/mcp'
 $env:DSH_COLLAB_ROOM_CODE = '&lt;房间码&gt;'
-pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml</code></pre>
+pnpm dsh --profile web --patch packages/collab-host/cordis.lan-client.patch.yml</code></pre>
     <h2>验证连接</h2>
     <p>让 AI 调用 <code>mcp__collab__pwsh</code> 执行 <code>Get-Location</code> 和 <code>$PSVersionTable.PSVersion</code>，再创建一个测试文件并用 <code>mcp__collab__grep</code> 搜索。</p>
     <p>B 端重启后房间码会变化。请刷新 MCP 工具列表或重启 A 端 AI。</p>

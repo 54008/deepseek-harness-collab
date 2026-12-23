@@ -28,7 +28,7 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-headless',
   '@deepseek-ai/dsh-acp-app',
   '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-agent-collab-mcp',
+  '@deepseek-ai/dsh-collab-host',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
@@ -44,10 +44,7 @@ export const EXTENSION_BUNDLES: readonly string[] = []
  * The optional bundles the plugin manager's main list leaves out until the profile enables them; its More list,
  * which includes every eligible bundle, ranks them last in this order.
  */
-export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
-]
+export const MORE_BUNDLES: readonly string[] = []
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set()

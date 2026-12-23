@@ -36,9 +36,6 @@
       "path": "../../llm/llm"
     },
     {
-      "path": "../../schedule/schedule"
-    },
-    {
       "path": "../../preset/agent-preset-registry"
     },
     {
@@ -75,13 +72,7 @@
       "path": "../terminal-controller/tsconfig.host.json"
     },
     {
-      "path": "../../boot/plugin-manager"
-    },
-    {
       "path": "../../mcp/mcp-manager"
-    },
-    {
-      "path": "../../boot/plugin-market"
     },
     {
       "path": "../../host/plugin-inventory"

@@ -20,7 +20,7 @@ This group contains the patch layers used by `dsh --profile`. Each package decla
 | [`web-app`](web-app/README.md) | Browser application layer over base |
 | [`headless`](headless/README.md) | One shot command line task application over base |
 
-The standalone `cua-mcp` and `collab-mcp` profiles are defined by their own packages under `packages/computer-use/cua-mcp` and `packages/experimental/agent-collab-mcp`.
+The standalone `cua-mcp` and `collab-mcp` profiles are defined by their own packages under `packages/computer-use/cua-mcp` and `packages/collab-host`.
 
 In box bundles resolve from the dsh installation. External bundles can be added with `dsh plugin --profile <name> add <package>`.
 

@@ -10,7 +10,6 @@ import type {
   ModelSelection, SessionSelectModelValue,
 } from '@deepseek-ai/dsh-api-remotes/client'
 import type { ModelCatalogFailure, ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
 import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -42,8 +41,8 @@ export interface ModelDirectoryState {
  * @param address - direct-parent address for a child, absent for an ordinary Session.
  * @returns whether the /model popup and composer seat may load and submit choices.
  */
-export function modelSelectable(address: SubagentAddress | undefined): boolean {
-  return address === undefined || address.mode === 'continuable'
+export function modelSelectable(_address?: unknown): boolean {
+  return true
 }
 
 /** One session's shared directory controller; disposed with the session scope. */
@@ -73,7 +72,7 @@ export class ModelDirectory {
       selection: ModelSelection,
     ) => Promise<RemoteResult<SessionSelectModelValue>>,
     private readonly sessionId: SessionId,
-    private readonly address: () => SubagentAddress | undefined,
+    private readonly address: () => undefined,
     private readonly catalog: ModelCatalogDirectory,
     private readonly projected: ObservableSnapshot<unknown>,
     private readonly isBlank: () => boolean,

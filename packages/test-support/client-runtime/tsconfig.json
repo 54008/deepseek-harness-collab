@@ -85,9 +85,6 @@
       "path": "../../client/ui-settings/tsconfig.client.json"
     },
     {
-      "path": "../../subagent/subagent"
-    },
-    {
       "path": "../../api/remotes/tsconfig.client.json"
     },
     {

@@ -15,7 +15,7 @@ This group contains the experimental pieces retained by the collaboration build.
 
 | Package | Role |
 |---|---|
-| [`agent-collab-mcp`](agent-collab-mcp/README.md) | LAN room MCP bridge for controlling a joined host |
+| [`collab-host`](collab-host/README.md) | LAN room MCP bridge for controlling a joined host |
 | [`exec-host`](exec-host/README.md) | Execution host protocol and daemon |
 | [`exec-host-local`](exec-host-local/README.md) | Local execution host provider |
 | [`exec-host-policy`](exec-host-policy/README.md) | Execution host policy and capability checks |

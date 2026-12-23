@@ -85,9 +85,6 @@
       "path": "../../skill/skill"
     },
     {
-      "path": "../../subagent/subagent"
-    },
-    {
       "path": "../../core/session"
     }
   ],

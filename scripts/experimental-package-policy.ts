@@ -12,9 +12,10 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/exec-host-ssh': '@deepseek-ai/dsh-exec-host-ssh',
   'packages/experimental/exec-host-policy': '@deepseek-ai/dsh-exec-host-policy',
   'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
-  'packages/experimental/agent-collab-mcp': '@deepseek-ai/dsh-agent-collab-mcp',
+  'packages/collab-host': '@deepseek-ai/dsh-collab-host',
+  'packages/collab-shared-fs': '@deepseek-ai/dsh-collab-shared-fs',
   'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
-} satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
+} satisfies Record<string, `@deepseek-ai/dsh-${string}`>
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
 export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepseek-ai/dsh-experimental-'
 

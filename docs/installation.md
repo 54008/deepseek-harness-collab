@@ -34,7 +34,7 @@ The repository client overlay uses these variables:
 ```powershell
 $env:DSH_COLLAB_ROOM_URL = 'http://<B-LAN-IP>:39875/mcp'
 $env:DSH_COLLAB_ROOM_CODE = '<room-code>'
-pnpm dsh --profile web --patch packages/experimental/agent-collab-mcp/cordis.lan-client.patch.yml
+pnpm dsh --profile web --patch packages/collab-host/cordis.lan-client.patch.yml
 ```
 
 After B restarts, use the new room code and refresh the A tool list.

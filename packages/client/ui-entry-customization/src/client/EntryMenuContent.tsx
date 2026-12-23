@@ -1,9 +1,9 @@
 /** Folded Conversation Views, plugin discovery while reachable, and creation. */
 import { useCallback } from 'react'
 import {
-  Button, IconCheckOutlineRegular, IconPinOutlineRegular, IconPluginPinwheelOutlineRegular, IconPlusOutlineRegular, MenuItemButton, Tooltip,
+  Button, IconCheckOutlineRegular, IconPinOutlineRegular, IconPlusOutlineRegular, MenuItemButton, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import css from './EntryMenu.module.css'
 
@@ -14,12 +14,6 @@ export type EntryRegion = 'sidebar' | 'conversation' | 'rightbar'
 export interface EntryMenuInjected {
   /** Region of this registration; selects analytics attributes and the Creator prompt. */
   readonly region: EntryRegion
-  readonly hooks: {
-    /** Whether the Plugins page navigation service is present; the discovery row shows only while it is. */
-    readonly pluginNavigation: HostObservable<boolean>
-  }
-  /** Open the Plugins main list. */
-  readonly browsePlugins: () => void
   /** Start a Creator draft with this region's prompt without sending it. */
   readonly createPlugin: () => void
 }
@@ -76,20 +70,14 @@ function EntryMenuRow({ entry, region, onDismiss, onOpen, onPinnedChange, t, ren
  * @returns Menu rows for the region's More menu.
  */
 export function EntryMenuContent({
-  entries, onOpen, onPinnedChange, region, onDismiss, usePluginNavigation, browsePlugins, createPlugin, t, renderFactorySlot,
+  entries, onOpen, onPinnedChange, region, onDismiss, createPlugin, t, renderFactorySlot,
 }: EntryMenuContentProps) {
   const moreEntries = region === 'sidebar' ? entries.filter(entry => !entry.pinned) : region === 'conversation' ? entries : []
-  const browsable = usePluginNavigation(present => present)
-  const install = useCallback((): void => { onDismiss(); browsePlugins() }, [browsePlugins, onDismiss])
   const create = useCallback((): void => { onDismiss(); createPlugin() }, [createPlugin, onDismiss])
   return <>
     {moreEntries.map(entry => <EntryMenuRow key={entry.id} entry={entry} region={region} onDismiss={onDismiss}
       onOpen={onOpen} onPinnedChange={onPinnedChange} t={t} renderFactorySlot={renderFactorySlot} />)}
-    {browsable && <MenuItemButton separatorBefore={moreEntries.length > 0} icon={<IconPluginPinwheelOutlineRegular size={16} />}
-      onSelect={install}>
-      {t('install')}
-    </MenuItemButton>}
-    <MenuItemButton icon={<IconPlusOutlineRegular size={16} />} separatorBefore={!browsable && moreEntries.length > 0}
+    <MenuItemButton icon={<IconPlusOutlineRegular size={16} />} separatorBefore={moreEntries.length > 0}
       onSelect={create}>
       {t('create')}
     </MenuItemButton>

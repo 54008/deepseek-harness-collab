@@ -1,7 +1,6 @@
 /** Which native Computer Use providers the Host has enabled, as its plugin inventory reports them. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { CuaKeyPlatform } from './actions/key-notation.ts'
 

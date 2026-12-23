@@ -1,11 +1,12 @@
 /** Built-in Computer Use settings and profile switch. */
 import { useCallback, useState } from 'react'
 import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { PermissionPanel, PermissionSetup, type PermissionPanelProps } from './PermissionPanel.tsx'
 import preview from './assets/preview.svg'
 import previewZh from './assets/preview.zh.svg'
 import css from './PermissionPanel.module.css'
+
+type PluginConfigViewProps = { readonly view: 'summary' | 'page' }
 
 /** @param props Profile preferences, language, and native permission controls. @returns The card description or settings page. */
 export function ComputerUseSettings(props: PermissionPanelProps & PluginConfigViewProps & { chinese: () => boolean }) {

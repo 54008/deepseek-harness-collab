@@ -8,9 +8,11 @@ on:
       - 'apps/cli/**'
       - 'packages/**'
       - 'native/**'
-      - 'scripts/build-lan-host-exe.ts'
-      - 'scripts/lan-host-bootstrap.mjs'
-      - 'packages/experimental/agent-collab-mcp/**'
+      - 'scripts/build-collab-host-exe.ts'
+      - 'apps/collab-host/bootstrap.mjs'
+      - 'packages/collab-host/**'
+      - 'packages/collab-shared-fs/**'
+      - 'relay-server/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
 
@@ -30,11 +32,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build:lan-host-exe -- --compress GZip
+      - run: pnpm run build:collab-host -- --compress GZip
       - run: node scripts/check-lan-mcp.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: dsh-collab-host-windows-x64
           path: |
-            dist-exe/dsh-collab-host-windows-x64.zip
-            dist-exe/dsh-collab-host-windows-x64.zip.sha256
+            dist-exe/**

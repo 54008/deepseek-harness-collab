@@ -26,7 +26,7 @@ interface LiveState {
 
 /** The `ctx.modelDirectories` session model-selection service. */
 export class ModelDirectoryResolver extends Service {
-  static inject = ['sessions', 'remote', 'remote.session', 'remote.models', 'remote.subagents']
+  static inject = ['sessions', 'remote', 'remote.session', 'remote.models']
 
   private readonly live: LiveState = { directories: new WeakMapWithValues() }
   private readonly catalog: ModelCatalogDirectory
@@ -66,15 +66,10 @@ export class ModelDirectoryResolver extends Service {
     if (existing !== undefined) return existing
     const directory = new ModelDirectory(
       (selection) => {
-        const address = sessions.subagentAddress(sessionId)
-        return address === undefined
-          ? this.ctx.remote.session.selectModel({ sessionId, ...selection })
-          : this.ctx.remote.subagents.selectModelByUser({
-            childSessionId: sessionId, ...selection,
-          })
+        return this.ctx.remote.session.selectModel({ sessionId, ...selection })
       },
       sessionId,
-      () => sessions.subagentAddress(sessionId),
+      () => undefined,
       this.catalog,
       binding.session.projections.faceOf('modelSelection'),
       () => binding.session.getSnapshot().blank,

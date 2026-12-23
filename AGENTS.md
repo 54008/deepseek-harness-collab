@@ -4,9 +4,9 @@ This repository packages a DeepSeek Harness collaboration MCP. A runs the model 
 
 ## Layout
 
-- `packages/experimental/agent-collab-mcp` contains the LAN room, MCP projection, and profile patches.
+- `packages/collab-host` contains the LAN room, MCP projection, and profile patches.
 - `apps/cli` supplies the `dsh` launcher used by the Windows host bundle.
-- `scripts/build-lan-host-exe.ts` builds the Windows host executable.
+- `scripts/build-collab-host-exe.ts` builds the Windows host executable.
 - `scripts/check-lan-mcp.mjs` runs the LAN MCP smoke checks.
 - `docs` contains project documentation. `website` contains the static GitHub Pages site.
 - `dist-exe` is a local build output and is not source.

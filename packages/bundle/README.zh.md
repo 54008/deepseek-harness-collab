@@ -20,7 +20,7 @@ kind: "package-group"
 | [`web-app`](web-app/README.zh.md) | 基于 base 的浏览器应用层 |
 | [`headless`](headless/README.zh.md) | 基于 base 的一次性命令行任务应用 |
 
-独立的 `cua-mcp` 和 `collab-mcp` profile 分别由 `packages/computer-use/cua-mcp` 与 `packages/experimental/agent-collab-mcp` 提供。
+独立的 `cua-mcp` 和 `collab-mcp` profile 分别由 `packages/computer-use/cua-mcp` 与 `packages/collab-host` 提供。
 
 内置组合包从 dsh 安装目录解析。外部组合包可以使用 `dsh plugin --profile <name> add <package>` 加入 profile。
 

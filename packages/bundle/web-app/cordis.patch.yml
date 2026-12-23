@@ -45,12 +45,6 @@
         enabled: true
         appVersion: !!js "ctx.get('profileContext')?.name === 'web' ? ctx.get('profileContext').runtimeVersion : process.env.DSH_CLIENT_VERSION"
 
-    # Host-owned default child route and route authorization, read at each
-    # delegation. The Plugins page edits this settings namespace independently
-    # of the selected preset.
-    - id: subagent-model-selection-settings
-      name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
-
     - id: session-log-download
       name: '@deepseek-ai/dsh-session-log-export'
 
@@ -68,9 +62,6 @@
       name: '@deepseek-ai/dsh-client-ui-file-actions'
     - id: ui-context-menu
       name: '@deepseek-ai/dsh-client-ui-context-menu'
-    - id: ui-open-in-app
-      name: '@deepseek-ai/dsh-client-ui-open-in-app'
-
     # Renderer shared-texture bridge: the Client half provides ctx.sharedTexture where
     # Desktop's product preload exposes textures; other documents get no service.
     - id: workspace
@@ -124,13 +115,6 @@
       name: '@deepseek-ai/dsh-api-terminal-controller'
     - id: workspace-files
       name: '@deepseek-ai/dsh-api-workspace-files'
-
-    # The Schedule service owns the task store and delivers each due occurrence
-    # as a follow-up to the task's target Session. The clock reading and the four
-    # reminder tools belong to the `standard`, `cordis`, and `ptc` presets,
-    # which declare them in their own scope.
-    - id: schedule
-      name: '@deepseek-ai/dsh-schedule'
 
     # Configuration-surface reads and writes over Typert Remote. Each method
     # reports an actionable error when its settings-domain provider is absent.
@@ -307,11 +291,6 @@
       name: '@deepseek-ai/dsh-client-ui-sidebar-right'
 
 
-    - id: office-kit
-      name: '@deepseek-ai/dsh-office-kit'
-      config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
-
     # Every profile uses the packaged Office skills. Desktop supplies their Python
     # environment through the primary runtime named by DSH_PRIMARY_RUNTIME and
     # selects `workspace-dependencies`. A Desktop profile launched without a
@@ -323,21 +302,6 @@
       config:
         source: !!js process.env.DSH_PRIMARY_RUNTIME
         root: !!js dshHomePath('dsh-runtimes', 'dsh-primary-runtime')
-
-    - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
-      config:
-        pythonEnvironment: !!js "ctx.get('profileContext')?.name === 'desktop' && process.env.DSH_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
-
-    # The right Sidebar's document tab: bounded file reads with selectable
-    # Markdown, code, HTML, PDF, Office, and plain-text renderers.
-    - id: ui-sidebar-documentpreview
-      name: '@deepseek-ai/dsh-client-ui-sidebar-documentpreview'
-
-    # Web profiles opt in; Desktop retains sandboxed HTTP(S) Browser tabs.
-    - id: ui-sidebar-browser
-      name: '@deepseek-ai/dsh-client-ui-sidebar-browser'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
 
     - id: ui-sidebar-terminal
       name: '@deepseek-ai/dsh-client-ui-sidebar-terminal'
@@ -363,17 +327,6 @@
     - id: ui-settings-models
       name: '@deepseek-ai/dsh-client-ui-settings-models'
 
-    # Plugin management: the sidebar Plugins page installs, enables, disables,
-    # and removes the profile's bundles through the `pluginManager` Remote.
-    # Without a profile-backed Host it reports itself unavailable.
-    - id: ui-plugin-manager
-      name: '@deepseek-ai/dsh-client-ui-plugin-manager'
-
-    # Connector account sections on the Plugins page; CLI app plugins and MCP
-    # connectors register their accounts with `ctx.connectorAccounts`.
-    - id: ui-connector-account
-      name: '@deepseek-ai/dsh-client-ui-connector-account'
-
     - id: ui-conversation
       name: '@deepseek-ai/dsh-client-ui-conversation'
 
@@ -385,10 +338,6 @@
 
     - id: ui-chat
       name: '@deepseek-ai/dsh-client-ui-chat'
-
-    # Official occupants for the sidebar brand slots and the home whale frame layer.
-    - id: ui-brand-official
-      name: '@deepseek-ai/dsh-client-ui-brand-official'
 
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'
@@ -443,12 +392,6 @@
     - id: ui-skill
       name: '@deepseek-ai/dsh-client-ui-skill'
 
-    - id: ui-agent-team
-      name: '@deepseek-ai/dsh-client-ui-agent-team'
-
-    - id: ui-subagent
-      name: '@deepseek-ai/dsh-client-ui-subagent'
-
     - id: ui-reference
       name: '@deepseek-ai/dsh-client-ui-reference'
 
@@ -461,11 +404,6 @@
     # record panels over the session job-output service.
     - id: ui-jobs
       name: '@deepseek-ai/dsh-client-ui-jobs'
-
-    # Task management and Session reminder catalog over the Host Schedule
-    # service mounted above.
-    - id: ui-schedule
-      name: '@deepseek-ai/dsh-client-ui-schedule'
 
     # Session panel: the header toggle and the floating panel over the main
     # Conversation body, with the Environment section other plugins extend.
@@ -502,18 +440,12 @@
     - id: ui-settings-agent-loop
       name: '@deepseek-ai/dsh-client-ui-settings-agent-loop'
 
-    - id: ui-settings-subagent
-      name: '@deepseek-ai/dsh-client-ui-settings-subagent'
-
     - id: ui-settings-web-search
       name: '@deepseek-ai/dsh-client-ui-settings-web-search'
 
     # Plan control: the composer plan seat over the plan projection + /plan channel.
     - id: ui-user-questions
       name: '@deepseek-ai/dsh-client-ui-user-questions'
-
-    - id: ui-trajectory
-      name: '@deepseek-ai/dsh-client-ui-trajectory'
 
 # ── the agent plane moves behind agent presets ─────────────────────────────
 #
@@ -531,9 +463,6 @@
 # the criterion for host-plane ownership — injection resolves before any session
 # exists, so there is no agent to key by. Behind a preset realm those variables
 # would never reach the model's shell at all.
-
-- id: tool-plugin-manager
-  disabled: true
 
 - id: tool-bash
   disabled: true
@@ -589,19 +518,6 @@
   disabled: true
 
 - id: tool-result-pruner
-  disabled: true
-
-# The subagent registry and its backends belong in the host composition: browser
-# prompt and interrupt requests share its runtime, and provider names are unique
-# within the registry. Presets select the delegation tools visible to each Agent.
-
-- id: tool-subagent-control
-  disabled: true
-
-- id: tool-subagent
-  disabled: true
-
-- id: tool-subagent-fork
   disabled: true
 
 - id: agent-instructions
